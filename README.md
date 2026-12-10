@@ -93,6 +93,19 @@ The live site is [kwacha-check-zm.netlify.app](https://kwacha-check-zm.netlify.a
 
 Notes for the free plan: functions time out after 10 s (our outbound calls time out at 8 s); `/api/quote` (30 s) and `/api/sparkline` (10 min) set `Netlify-CDN-Cache-Control` so most visitors are served from the CDN and API usage stays low.
 
+## Real devnet payment, end to end
+
+Two real payments were made on Solana **Devnet** through the live site ([kwacha-check-zm.netlify.app](https://kwacha-check-zm.netlify.app)). Each started as a Solana Pay request created by `POST /api/payments`, was paid with a USDC `TransferChecked` carrying the request's reference key, and was confirmed by the live `/api/payments/status` route (`findReference` + `validateTransfer`). The receipt screenshots below are these genuine payments, not mock-ups.
+
+| | Payment | Signature | Explorer |
+| --- | --- | --- | --- |
+| Desktop, used in the demo video | K100.00 = 4.696371 USDC ("2 bags of mealie meal") | `3GzoN8bKTgZamJECuHe4ge23vYaQJ1xZdYijrNKhTtZULZQuYyvJ4E2hL92ns3tmmhoT9XKc1doXLx4uM8tV5vjL` | [view](https://explorer.solana.com/tx/3GzoN8bKTgZamJECuHe4ge23vYaQJ1xZdYijrNKhTtZULZQuYyvJ4E2hL92ns3tmmhoT9XKc1doXLx4uM8tV5vjL?cluster=devnet) |
+| Mobile (390px) | K50.00 = 2.34819 USDC ("Chitenge, 1 piece") | `3D4kUAB93XHTesh2UX2NjKcFcCqccxPqUYx7tXJkAKJKfRgsvf3KYCiHmknm9cxzqo5uPqtJmT3943kqq8Y2t2Mu` | [view](https://explorer.solana.com/tx/3D4kUAB93XHTesh2UX2NjKcFcCqccxPqUYx7tXJkAKJKfRgsvf3KYCiHmknm9cxzqo5uPqtJmT3943kqq8Y2t2Mu?cluster=devnet) |
+
+| Real receipt, desktop | Real receipt, mobile |
+| --- | --- |
+| ![Real receipt, desktop](docs/screenshots/receipt-real-desktop.png) | ![Real receipt, mobile](docs/screenshots/receipt-real-mobile.png) |
+
 ## Demo walkthrough (about 2 minutes)
 
 1. Open the app on a phone. It's on **Devnet**. Type **K150**: it shows ≈ 7.04 USDC and ≈ 0.12 SOL, "Live", and notes that the ZMW rate is derived from CoinGecko's exchange-rate table.
