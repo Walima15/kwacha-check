@@ -130,8 +130,10 @@ export function KwachaApp() {
 
   const view = receipt ? "receipt" : request ? "request" : "compose";
   const display = groupTyped(raw);
+  // Shrink the figure as the amount (plus its currency symbol) gets longer so it never clips.
+  const amountWidth = display.length + Math.ceil(info.symbol.trim().length * 0.8);
   const amountSize =
-    display.length > 11 ? "text-[38px] sm:text-[48px]" : display.length > 8 ? "text-[48px] sm:text-[60px]" : "text-[60px] sm:text-[76px]";
+    amountWidth > 11 ? "text-[34px] sm:text-[48px]" : amountWidth > 8 ? "text-[46px] sm:text-[60px]" : "text-[60px] sm:text-[76px]";
 
   const cta = (
     <button
