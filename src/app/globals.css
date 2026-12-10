@@ -1,94 +1,258 @@
 @import "tailwindcss";
 
+/*
+ * Kwacha Check — "Obsidian & Molten" identity.
+ * Near-black obsidian surfaces, one molten amber→ember signature gradient,
+ * glacier cyan for live/confirmed states. Display: Unbounded. UI: Geist. Figures: Geist Mono.
+ */
 @theme {
-  --color-ink: #0c1511;
-  --color-ink-2: #2a332e;
-  --color-muted: #6b736d;
-  --color-paper: #f4f2ea;
-  --color-card: #ffffff;
-  --color-line: #e5e1d4;
-  --color-line-2: #d6d1c1;
-  --color-leaf: #0f7a45;
-  --color-leaf-deep: #0a4e2d;
-  --color-leaf-soft: #e3f1e8;
-  --color-copper: #df7420;
-  --color-copper-soft: #fbeadb;
-  --color-danger: #b42318;
+  --color-void: #050608;
+  --color-obsidian: #0a0b0f;
+  --color-surface: #101218;
+  --color-surface-2: #161922;
+  --color-surface-3: #1d212c;
+  --color-hairline: rgb(255 255 255 / 0.07);
+  --color-hairline-2: rgb(255 255 255 / 0.12);
+  --color-fg: #f2f0ec;
+  --color-fg-2: #b9b6b0;
+  --color-fg-3: #7d7a75;
+  --color-fg-4: #57554f;
+  --color-molten: #ff9a3d;
+  --color-molten-hi: #ffc66b;
+  --color-ember: #f2545b;
+  --color-glacier: #7fe3ff;
+  --color-glacier-deep: #2bb8e6;
+  --color-danger: #ff6b6b;
+  --color-paper: #f4f1ea;
+  --color-paper-ink: #16140f;
+
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-unbounded), var(--font-geist-sans), sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html {
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--color-void);
+  color: var(--color-fg);
+  color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
   font-family: var(--font-sans);
   font-feature-settings: "ss01", "cv11";
+  min-height: 100dvh;
+  background:
+    radial-gradient(60rem 36rem at 12% -8%, rgb(255 140 50 / 0.13), transparent 60%),
+    radial-gradient(48rem 30rem at 100% 0%, rgb(127 227 255 / 0.06), transparent 60%),
+    radial-gradient(40rem 40rem at 50% 120%, rgb(242 84 91 / 0.07), transparent 60%),
+    var(--color-void);
+  background-attachment: fixed;
+}
+
+/* Film grain */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: rgb(255 154 61 / 0.35);
 }
 
 .num {
   font-variant-numeric: tabular-nums;
 }
 
-/* Remove number-input spinners; we use inputmode="decimal" on a text input anyway. */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.text-molten-grad {
+  background: linear-gradient(100deg, var(--color-molten-hi), var(--color-molten) 45%, var(--color-ember));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-molten {
+  background: linear-gradient(120deg, #ffcf7a 0%, #ff9a3d 38%, #f2545b 100%);
+}
+
+/* Glass panel: obsidian surface with a lit top edge. */
+.panel {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0) 40%),
+    var(--color-surface);
+  border: 1px solid var(--color-hairline);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 1px 0 rgb(0 0 0 / 0.6),
+    0 30px 60px -30px rgb(0 0 0 / 0.8);
+}
+
+/* Molten hairline border via mask */
+.ring-molten {
+  position: relative;
+}
+.ring-molten::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg, rgb(255 198 107 / 0.7), rgb(255 154 61 / 0.15) 35%, rgb(255 255 255 / 0.04) 60%, rgb(242 84 91 / 0.45));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.focus-ring:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-molten);
+  outline-offset: 2px;
+}
+
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
 
-@keyframes pulse-ring {
-  0% { transform: scale(0.8); opacity: 0.7; }
-  80%, 100% { transform: scale(2.2); opacity: 0; }
+/* Live pulse */
+@keyframes kc-pulse {
+  0% { transform: scale(1); opacity: 0.65; }
+  100% { transform: scale(3); opacity: 0; }
 }
-.pulse-dot::after {
+.live-dot {
+  position: relative;
+}
+.live-dot::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 9999px;
   background: currentColor;
-  animation: pulse-ring 1.6s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+  animation: kc-pulse 1.8s var(--ease-out-expo) infinite;
 }
 
-@keyframes draw {
+/* QR scanning beam */
+@keyframes kc-scan {
+  0% { transform: translateY(-10%); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(1000%); opacity: 0; }
+}
+.scan-beam {
+  animation: kc-scan 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Listening rings around QR */
+@keyframes kc-ripple {
+  0% { transform: scale(0.96); opacity: 0.5; }
+  100% { transform: scale(1.12); opacity: 0; }
+}
+.ripple {
+  animation: kc-ripple 2.4s var(--ease-out-expo) infinite;
+}
+
+/* Animated conic sheen for primary CTA */
+@keyframes kc-sheen {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  60%, 100% { transform: translateX(220%) skewX(-20deg); }
+}
+.sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+  animation: kc-sheen 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes kc-draw {
   to { stroke-dashoffset: 0; }
 }
 .check-draw {
   stroke-dasharray: 48;
   stroke-dashoffset: 48;
-  animation: draw 0.6s 0.15s ease-out forwards;
+  animation: kc-draw 0.7s 0.25s var(--ease-out-expo) forwards;
 }
 
-@keyframes rise {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+/* Thermal-paper ticket with perforated edges */
+.ticket {
+  background: var(--color-paper);
+  color: var(--color-paper-ink);
+  --notch: 9px;
+  -webkit-mask:
+    radial-gradient(circle at 50% 0, transparent calc(var(--notch) - 0.5px), #000 var(--notch)) top / calc(var(--notch) * 2.4) 51% repeat-x,
+    radial-gradient(circle at 50% 100%, transparent calc(var(--notch) - 0.5px), #000 var(--notch)) bottom / calc(var(--notch) * 2.4) 51% repeat-x;
+  mask:
+    radial-gradient(circle at 50% 0, transparent calc(var(--notch) - 0.5px), #000 var(--notch)) top / calc(var(--notch) * 2.4) 51% repeat-x,
+    radial-gradient(circle at 50% 100%, transparent calc(var(--notch) - 0.5px), #000 var(--notch)) bottom / calc(var(--notch) * 2.4) 51% repeat-x;
 }
-.rise {
-  animation: rise 0.35s ease-out both;
+.tear {
+  background-image: linear-gradient(90deg, rgb(22 20 15 / 0.28) 50%, transparent 0);
+  background-size: 10px 1px;
+  background-repeat: repeat-x;
+  height: 1px;
 }
 
-/* Wallet-adapter modal: match the app palette. */
+/* Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.12) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot::after,
+  .scan-beam,
+  .ripple,
+  .sheen::before {
+    animation: none !important;
+  }
+  .check-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Wallet-adapter modal: obsidian skin */
 .wallet-adapter-modal-wrapper {
-  background: #ffffff !important;
-  color: var(--color-ink) !important;
-  border-radius: 20px !important;
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-hairline-2) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 40px 80px -20px rgb(0 0 0 / 0.8) !important;
   font-family: var(--font-sans) !important;
 }
-.wallet-adapter-modal-title,
+.wallet-adapter-modal-title {
+  font-family: var(--font-display) !important;
+  font-size: 20px !important;
+  font-weight: 500 !important;
+}
 .wallet-adapter-modal-list .wallet-adapter-button {
-  color: var(--color-ink) !important;
   font-family: var(--font-sans) !important;
+  border-radius: 14px !important;
 }
 .wallet-adapter-modal-list .wallet-adapter-button:not([disabled]):hover {
-  background: var(--color-paper) !important;
+  background: var(--color-surface-3) !important;
 }
 .wallet-adapter-modal-button-close {
-  background: var(--color-paper) !important;
+  background: var(--color-surface-3) !important;
 }
-.wallet-adapter-modal-list-more,
-.wallet-adapter-modal-middle-button {
-  color: var(--color-ink) !important;
+.wallet-adapter-modal-overlay {
+  background: rgb(5 6 8 / 0.72) !important;
+  backdrop-filter: blur(8px);
 }

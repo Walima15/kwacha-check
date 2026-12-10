@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { motion } from "motion/react";
 import { formatMoney } from "@/lib/currencies";
 import { formatToken } from "@/lib/convert";
 import { explorerTxUrl, NETWORKS, shortAddress } from "@/lib/solana";
 import type { Receipt } from "@/lib/types";
-import { CoinGeckoCredit } from "./Logo";
-import { Row } from "./PaymentView";
+import { CoinGeckoCredit, Logo } from "./Logo";
 
 export function ReceiptView({ receipt, onNew }: { receipt: Receipt; onNew: () => void }) {
   const [copied, setCopied] = useState(false);
@@ -31,58 +31,134 @@ export function ReceiptView({ receipt, onNew }: { receipt: Receipt; onNew: () =>
   }
 
   return (
-    <main className="rise mt-4 space-y-4">
-      <section className="relative overflow-hidden rounded-3xl bg-leaf p-6 text-center text-white">
-        <div className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-        <div className="relative mx-auto grid h-16 w-16 place-items-center rounded-full bg-white/15">
-          <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-            <path className="check-draw" d="M8 17.5l6 6L26 11" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
-        <p className="relative mt-3 text-[14px] font-medium text-white/80">Payment received</p>
-        <p className="num relative mt-1 text-[40px] font-semibold leading-none tracking-tight">{formatMoney(receipt.localAmount, receipt.currency)}</p>
-        <p className="num relative mt-2 text-[15px] text-white/85">{formatToken(receipt.usdcAmount)} USDC</p>
-      </section>
-
-      <dl className="divide-y divide-line rounded-3xl border border-line bg-card px-5 text-[13px]">
-        <Row k="For" v={receipt.message} />
-        <Row k="Rate (locked)" v={`1 USDC = ${formatMoney(receipt.rate, receipt.currency, 2)}`} />
-        <Row k="Rate locked at" v={fmt(receipt.lockedAt)} />
-        <Row k="Confirmed at" v={fmt(receipt.confirmedAt)} />
-        <Row k="Network" v={`Solana ${NETWORKS[receipt.network].label}`} />
-        <Row k="Paid to" v={shortAddress(receipt.recipient, 6)} mono />
-        <Row
-          k="Signature"
-          mono
-          v={
-            <a href={explorer} target="_blank" rel="noopener noreferrer" className="text-leaf underline underline-offset-2">
-              {shortAddress(receipt.signature, 6)}
-            </a>
-          }
+    <main className="mx-auto mt-6 w-full max-w-[460px] lg:mt-10">
+      {/* Success burst */}
+      <div className="relative mx-auto grid h-24 w-24 place-items-center">
+        <motion.span
+          className="absolute inset-0 rounded-full bg-glacier/20"
+          initial={{ scale: 0.4, opacity: 0 }}
+          animate={{ scale: [0.4, 1.35, 1], opacity: [0, 0.8, 0.35] }}
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
         />
-      </dl>
+        <motion.span
+          className="relative grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-glacier to-glacier-deep shadow-[0_20px_50px_-12px_rgba(127,227,255,0.7)]"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ type: "spring", stiffness: 380, damping: 18, delay: 0.1 }}
+        >
+          <svg width="30" height="30" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+            <path className="check-draw" d="M8 17.5l6 6L26 11" stroke="#050608" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </motion.span>
+      </div>
+      <p className="mt-3 text-center font-display text-[18px] font-medium tracking-tight">Payment received</p>
 
-      <div className="grid gap-2">
+      {/* Printed ticket */}
+      <motion.div
+        initial={{ y: -24, opacity: 0, clipPath: "inset(0 0 100% 0)" }}
+        animate={{ y: 0, opacity: 1, clipPath: "inset(0 0 0% 0)" }}
+        transition={{ duration: 0.9, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        className="mt-5 drop-shadow-[0_30px_40px_rgba(0,0,0,0.6)]"
+      >
+        <div className="ticket px-6 pb-7 pt-8">
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-2">
+              <Logo size={22} tone="ink" />
+              <span className="font-display text-[12px] font-semibold tracking-tight">KWACHA CHECK</span>
+            </span>
+            <span className="rounded border border-paper-ink/25 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider">
+              {NETWORKS[receipt.network].label}
+            </span>
+          </div>
+
+          <div className="mt-6 text-center">
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-paper-ink/55">Amount paid</p>
+            <p className="num mt-1.5 font-display text-[40px] font-semibold leading-none tracking-[-0.04em]">
+              {formatMoney(receipt.localAmount, receipt.currency)}
+            </p>
+            <p className="num mt-2 font-mono text-[14px] text-paper-ink/75">{formatToken(receipt.usdcAmount)} USDC</p>
+          </div>
+
+          <div className="tear my-6" />
+
+          <dl className="space-y-2.5 font-mono text-[12px]">
+            <TRow k="For" v={receipt.message} />
+            <TRow k="Rate (locked)" v={`1 USDC = ${formatMoney(receipt.rate, receipt.currency, 2)}`} />
+            <TRow k="Rate locked at" v={fmt(receipt.lockedAt)} />
+            <TRow k="Confirmed at" v={fmt(receipt.confirmedAt)} />
+            <TRow k="Network" v={`Solana ${NETWORKS[receipt.network].label}`} />
+            <TRow k="Paid to" v={shortAddress(receipt.recipient, 6)} />
+            <TRow
+              k="Signature"
+              v={
+                <a href={explorer} target="_blank" rel="noopener noreferrer" className="underline decoration-paper-ink/40 underline-offset-2">
+                  {shortAddress(receipt.signature, 6)}
+                </a>
+              }
+            />
+          </dl>
+
+          <div className="tear my-6" />
+
+          <div className="flex items-end justify-between">
+            <Barcode seed={receipt.signature} />
+            <span className="font-mono text-[10px] uppercase tracking-wider text-paper-ink/50">Verified on-chain</span>
+          </div>
+        </div>
+      </motion.div>
+
+      <div className="mt-6 grid gap-2.5">
         <a
           href={explorer}
           target="_blank"
           rel="noopener noreferrer"
-          className="grid h-13 place-items-center rounded-2xl bg-ink py-3.5 text-[15px] font-semibold text-paper"
+          className="sheen relative flex h-14 items-center justify-center overflow-hidden rounded-2xl bg-molten text-[15px] font-semibold text-void shadow-[0_18px_40px_-16px_rgba(255,140,50,0.75),inset_0_1px_0_rgba(255,255,255,0.45)]"
         >
           View on Solana Explorer ↗
         </a>
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={copy} className="h-12 rounded-2xl border border-line bg-card text-[14px] font-semibold">
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={copy}
+            className={`h-12 rounded-2xl border text-[14px] font-semibold transition active:scale-[0.98] ${
+              copied ? "border-glacier/50 bg-glacier/10 text-glacier" : "border-hairline-2 bg-surface-2 text-fg hover:border-fg-4"
+            }`}
+          >
             {copied ? "Copied ✓" : "Copy receipt"}
           </button>
-          <button type="button" onClick={onNew} className="h-12 rounded-2xl border border-line bg-card text-[14px] font-semibold">
+          <button
+            type="button"
+            onClick={onNew}
+            className="h-12 rounded-2xl border border-hairline-2 bg-surface-2 text-[14px] font-semibold text-fg transition hover:border-fg-4 active:scale-[0.98]"
+          >
             New payment
           </button>
         </div>
       </div>
-      <div className="flex justify-center">
+      <div className="mt-2 flex justify-center">
         <CoinGeckoCredit />
       </div>
     </main>
+  );
+}
+
+function TRow({ k, v }: { k: string; v: ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4">
+      <dt className="shrink-0 uppercase tracking-wider text-paper-ink/50">{k}</dt>
+      <dd className="num text-right font-medium">{v}</dd>
+    </div>
+  );
+}
+
+/** Decorative barcode derived from the signature characters (not scannable data). */
+function Barcode({ seed }: { seed: string }) {
+  const bars = Array.from(seed.slice(0, 36)).map((ch) => (ch.charCodeAt(0) % 3) + 1);
+  return (
+    <svg width="132" height="34" viewBox={`0 0 ${bars.length * 4} 34`} aria-hidden="true">
+      {bars.map((w, i) => (
+        <rect key={i} x={i * 4} y="0" width={w} height="34" fill="#16140f" />
+      ))}
+    </svg>
   );
 }

@@ -163,3 +163,45 @@ export async function getQuote(): Promise<{ quote: Quote; stale: boolean; cached
     throw err;
   }
 }
+
+export interface Sparkline {
+  /** SOL price in USD, hourly points over the last 7 days (CoinGecko /coins/markets sparkline). */
+  prices: number[];
+  change7d: number | null;
+  sourceUpdatedAt: string | null;
+}
+
+type MarketsRow = { sparkline_in_7d?: { price?: unknown }; last_updated?: string };
+
+/** Parse a /coins/markets?sparkline=true row into a clean, finite price series. */
+export function parseSparkline(rows: unknown): Sparkline {
+  const row = Array.isArray(rows) ? (rows[0] as MarketsRow | undefined) : undefined;
+  const raw = row?.sparkline_in_7d?.price;
+  const prices = Array.isArray(raw) ? raw.filter((n): n is number => typeof n === "number" && Number.isFinite(n)) : [];
+  if (prices.length < 2) throw new Error("CoinGecko returned no sparkline");
+  const first = prices[0];
+  const last = prices[prices.length - 1];
+  return {
+    prices,
+    change7d: first > 0 ? ((last - first) / first) * 100 : null,
+    sourceUpdatedAt: typeof row?.last_updated === "string" ? row.last_updated : null,
+  };
+}
+
+let sparkCache: { at: number; mode: CoinGeckoMode; data: Sparkline } | null = null;
+const SPARK_TTL_MS = 10 * 60_000;
+
+/** SOL 7-day sparkline, cached 10 minutes (one CoinGecko call). */
+export async function getSolSparkline(fetcher: Fetcher = defaultFetcher): Promise<Sparkline> {
+  const cfg = getCoinGeckoConfig();
+  if (sparkCache && sparkCache.mode === cfg.mode && Date.now() - sparkCache.at < SPARK_TTL_MS) return sparkCache.data;
+  try {
+    const rows = await fetcher(`${cfg.baseUrl}/coins/markets?vs_currency=usd&ids=solana&sparkline=true`, { headers: cfg.headers });
+    const data = parseSparkline(rows);
+    sparkCache = { at: Date.now(), mode: cfg.mode, data };
+    return data;
+  } catch (err) {
+    if (sparkCache && sparkCache.mode === cfg.mode) return sparkCache.data;
+    throw err;
+  }
+}

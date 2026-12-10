@@ -6,14 +6,16 @@ Kwacha Check is a mobile-first payment page for small sellers in Zambia and acro
 
 No spreadsheets, no mental maths, no "what's the dollar rate today?". Built for the Superteam × CoinGecko **Long Tail** hackathon, Consumer Apps track. Built from scratch in December 2026.
 
-| Enter a price | Show the QR | New to crypto? |
+![Kwacha Check on desktop](docs/screenshots/desktop-terminal.png)
+
+| POS-style amount entry | Solana Pay QR | New to crypto? |
 | --- | --- | --- |
-| ![Amount screen](docs/screenshots/02-amount-ready.png) | ![Payment QR](docs/screenshots/04-payment-qr.png) | ![USDC explainer](docs/screenshots/03-usdc-explainer.png) |
+| ![Amount screen](docs/screenshots/mobile-amount.png) | ![Payment QR](docs/screenshots/mobile-payment-qr.png) | ![USDC explainer](docs/screenshots/mobile-usdc-explainer.png) |
 
 ## What it does
 
-1. **Type the price** in ZMW (default), NGN, KES, GHS, ZAR or USD. Quick-amount chips cover everyday prices.
-2. **See the live value** in USDC and SOL, with the rate, how fresh it is, and "Data by CoinGecko API".
+1. **Type the price** in ZMW (default), NGN, KES, GHS, ZAR or USD on a point-of-sale style keypad (phones) or your keyboard (desktop). Quick-amount buttons cover everyday prices; the currency picker shows each currency's live rate.
+2. **See the live value** in USDC and SOL on the quote card: the rate, a live indicator with a countdown to the next refresh, SOL's real 7-day price line, and "Data by CoinGecko API".
 3. **Add your wallet** (or tap "Use my wallet" after connecting) and an optional note, e.g. "2 bags of mealie meal".
 4. **Create the QR.** The server locks the CoinGecko rate at that moment and builds a Solana Pay transfer request for the exact USDC amount, with a unique reference key.
 5. **Customer pays** by scanning with Phantom, Solflare or any Solana Pay wallet, by opening the link on their phone, or with **Pay with connected wallet** in the browser.
@@ -30,6 +32,7 @@ All CoinGecko calls happen in Next.js server routes (`src/lib/server/coingecko.t
 | `/simple/supported_vs_currencies` | Finds which of our currencies CoinGecko quotes directly (cached 12 h). |
 | `/simple/price?ids=usd-coin,solana&vs_currencies=…&include_24hr_change=true&include_last_updated_at=true` | Live USDC and SOL prices in every directly supported currency, plus SOL's 24 h change and the last-update time. |
 | `/exchange_rates` | Rates for currencies CoinGecko doesn't list as a `vs_currency`. |
+| `/coins/markets?ids=solana&vs_currency=usd&sparkline=true` | SOL's 7-day hourly price line on the quote card (`GET /api/sparkline`, cached 10 min). |
 
 **ZMW, KES and GHS are not in `supported_vs_currencies`** (checked 10 Dec 2026: only USD, NGN and ZAR of our six are listed). For those, Kwacha Check derives the price from CoinGecko's own `/exchange_rates` table, which lists units of each currency per 1 BTC:
 
@@ -62,7 +65,7 @@ cp .env.example .env.local   # add your CoinGecko key (optional for a quick look
 npm run dev                  # http://localhost:3000
 ```
 
-Other scripts: `npm test` (Vitest: rate conversion, CoinGecko derivation, Solana Pay URL encoding), `npm run lint`, `npm run build`.
+Other scripts: `npm test` (Vitest: rate conversion, CoinGecko derivation and sparkline parsing, Solana Pay URL encoding, keypad input), `npm run lint`, `npm run build`.
 
 ### Environment variables
 
@@ -86,7 +89,7 @@ The repo is Netlify-ready (`netlify.toml`). Netlify detects Next.js and applies 
 3. **Site configuration → Environment variables**: add `COINGECKO_API_KEY` (mark it secret, scope: Functions/Runtime) and `COINGECKO_API_PLAN=pro`. Optionally add the RPC and recipient variables.
 4. Deploy. Check `https://<your-site>.netlify.app/api/quote` returns `"ok": true` and `"mode": "pro"`.
 
-Notes for the free plan: functions time out after 10 s (our outbound calls time out at 8 s); `/api/quote` sets `Netlify-CDN-Cache-Control` so most visitors are served from the CDN and API usage stays low.
+Notes for the free plan: functions time out after 10 s (our outbound calls time out at 8 s); `/api/quote` (30 s) and `/api/sparkline` (10 min) set `Netlify-CDN-Cache-Control` so most visitors are served from the CDN and API usage stays low.
 
 ## Demo walkthrough (about 2 minutes)
 
@@ -104,10 +107,12 @@ src/app/page.tsx                    app shell
 src/app/api/quote/route.ts          CoinGecko quote (server)
 src/app/api/payments/route.ts       create Solana Pay request, lock rate (server)
 src/app/api/payments/status/route.ts findReference + validateTransfer (server)
+src/app/api/sparkline/route.ts      SOL 7-day sparkline from CoinGecko (server)
 src/lib/server/coingecko.ts         CoinGecko client, plan switch, ZMW derivation, cache
 src/lib/convert.ts                  integer-safe conversion helpers
 src/lib/solana.ts                   networks, mints, Solana Pay URL, Explorer links
-src/components/*                    UI (amount, QR/payment, receipt, explainer, wallet)
+src/components/*                    UI: terminal, quote card, currency sheet, QR/payment, receipt ticket, explainer
+src/components/ui/*                 rolling digits, keypad, sheet, countdown ring, sparkline
 ```
 
 ## Limitations and next steps

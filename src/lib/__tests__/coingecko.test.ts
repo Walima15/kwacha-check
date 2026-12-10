@@ -46,3 +46,18 @@ describe("fetchQuote", () => {
     expect(calls.find((u) => u.includes("/simple/price"))).toContain("vs_currencies=usd,ngn,zar");
   });
 });
+
+import { parseSparkline } from "../server/coingecko";
+
+describe("parseSparkline", () => {
+  it("keeps finite prices and computes the 7d change", () => {
+    const s = parseSparkline([{ sparkline_in_7d: { price: [100, null, 105, "x", 110] }, last_updated: "2026-12-10T17:25:58.000Z" }]);
+    expect(s.prices).toEqual([100, 105, 110]);
+    expect(s.change7d).toBeCloseTo(10, 6);
+    expect(s.sourceUpdatedAt).toBe("2026-12-10T17:25:58.000Z");
+  });
+  it("throws when there is no usable series", () => {
+    expect(() => parseSparkline([])).toThrow();
+    expect(() => parseSparkline([{ sparkline_in_7d: { price: [1] } }])).toThrow();
+  });
+});
