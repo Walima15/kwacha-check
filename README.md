@@ -8,7 +8,7 @@ No spreadsheets, no mental maths, no "what's the dollar rate today?". Built for 
 
 ![Kwacha Check on desktop](docs/screenshots/desktop-terminal.png)
 
-**Live app:** [kwacha-check-zm.netlify.app](https://kwacha-check-zm.netlify.app) · **Source:** [github.com/Walima15/kwacha-check](https://github.com/Walima15/kwacha-check)
+**Live app:** [kwacha-check-zm.netlify.app](https://kwacha-check-zm.netlify.app) · **Source:** [github.com/Walima15/kwacha-check](https://github.com/Walima15/kwacha-check) · **Demo video (2:18):** [kwacha-check-demo.mp4](https://github.com/Walima15/kwacha-check/releases/download/v1.0-demo/kwacha-check-demo.mp4)
 
 | POS-style amount entry | Solana Pay QR | New to crypto? |
 | --- | --- | --- |
@@ -95,16 +95,20 @@ Notes for the free plan: functions time out after 10 s (our outbound calls time 
 
 ## Real devnet payment, end to end
 
-Two real payments were made on Solana **Devnet** through the live site ([kwacha-check-zm.netlify.app](https://kwacha-check-zm.netlify.app)). Each started as a Solana Pay request created by `POST /api/payments`, was paid with a USDC `TransferChecked` carrying the request's reference key, and was confirmed by the live `/api/payments/status` route (`findReference` + `validateTransfer`). The receipt screenshots below are these genuine payments, not mock-ups.
+Several real payments were made on Solana **Devnet** through the live site ([kwacha-check-zm.netlify.app](https://kwacha-check-zm.netlify.app)). Each started as a Solana Pay request created by `POST /api/payments`, was paid with a USDC `TransferChecked` carrying the request's reference key, and was confirmed by the live `/api/payments/status` route (`findReference` + `validateTransfer`). The receipt screenshots below are genuine payments, not mock-ups.
 
 | | Payment | Signature | Explorer |
 | --- | --- | --- | --- |
-| Desktop, used in the demo video | K100.00 = 4.696371 USDC ("2 bags of mealie meal") | `3GzoN8bKTgZamJECuHe4ge23vYaQJ1xZdYijrNKhTtZULZQuYyvJ4E2hL92ns3tmmhoT9XKc1doXLx4uM8tV5vjL` | [view](https://explorer.solana.com/tx/3GzoN8bKTgZamJECuHe4ge23vYaQJ1xZdYijrNKhTtZULZQuYyvJ4E2hL92ns3tmmhoT9XKc1doXLx4uM8tV5vjL?cluster=devnet) |
-| Mobile (390px) | K50.00 = 2.34819 USDC ("Chitenge, 1 piece") | `3D4kUAB93XHTesh2UX2NjKcFcCqccxPqUYx7tXJkAKJKfRgsvf3KYCiHmknm9cxzqo5uPqtJmT3943kqq8Y2t2Mu` | [view](https://explorer.solana.com/tx/3D4kUAB93XHTesh2UX2NjKcFcCqccxPqUYx7tXJkAKJKfRgsvf3KYCiHmknm9cxzqo5uPqtJmT3943kqq8Y2t2Mu?cluster=devnet) |
+| Desktop, shown in the demo video | K100.00 = 4.696483 USDC ("2 bags of mealie meal"), 10 Dec 2026 21:43 Lusaka | `8E4cTj2Yi4wdGS9b9SCkFMR51xtHEYYhdLxCzJ7ig4e5KWEtjRaeBv4VXHp2siSbx5Y18b4rbnjieLg8kpV58TZ` | [view](https://explorer.solana.com/tx/8E4cTj2Yi4wdGS9b9SCkFMR51xtHEYYhdLxCzJ7ig4e5KWEtjRaeBv4VXHp2siSbx5Y18b4rbnjieLg8kpV58TZ?cluster=devnet) |
+| Mobile (390px), receipt screenshot below | K50.00 = 2.348279 USDC ("Chitenge, 1 piece"), 10 Dec 2026 21:45 Lusaka | `2JNyWu8oMazmcfE65fq5eLZtBqnaEzx5wSJGToyxTkAtiUkX57sQCJ3utYzCv4r83kysBxMD81ESMMVyc7Y3otrP` | [view](https://explorer.solana.com/tx/2JNyWu8oMazmcfE65fq5eLZtBqnaEzx5wSJGToyxTkAtiUkX57sQCJ3utYzCv4r83kysBxMD81ESMMVyc7Y3otrP?cluster=devnet) |
+| Desktop, earlier test run | K100.00 = 4.696309 USDC ("2 bags of mealie meal") | `3eTWwYGrjQa5naP93miBK8TJsFzYDPA6bggZAPnthhvpt4gY9ZAqoeMV62vfaQVCBCKsGZ2qs41kHbdGBPBG5SF9` | [view](https://explorer.solana.com/tx/3eTWwYGrjQa5naP93miBK8TJsFzYDPA6bggZAPnthhvpt4gY9ZAqoeMV62vfaQVCBCKsGZ2qs41kHbdGBPBG5SF9?cluster=devnet) |
+| Desktop, shown in the first demo video | K100.00 = 4.696371 USDC ("2 bags of mealie meal") | `3GzoN8bKTgZamJECuHe4ge23vYaQJ1xZdYijrNKhTtZULZQuYyvJ4E2hL92ns3tmmhoT9XKc1doXLx4uM8tV5vjL` | [view](https://explorer.solana.com/tx/3GzoN8bKTgZamJECuHe4ge23vYaQJ1xZdYijrNKhTtZULZQuYyvJ4E2hL92ns3tmmhoT9XKc1doXLx4uM8tV5vjL?cluster=devnet) |
+| Mobile (390px), first run | K50.00 = 2.34819 USDC ("Chitenge, 1 piece") | `3D4kUAB93XHTesh2UX2NjKcFcCqccxPqUYx7tXJkAKJKfRgsvf3KYCiHmknm9cxzqo5uPqtJmT3943kqq8Y2t2Mu` | [view](https://explorer.solana.com/tx/3D4kUAB93XHTesh2UX2NjKcFcCqccxPqUYx7tXJkAKJKfRgsvf3KYCiHmknm9cxzqo5uPqtJmT3943kqq8Y2t2Mu?cluster=devnet) |
 
 | Real receipt, desktop | Real receipt, mobile |
 | --- | --- |
 | ![Real receipt, desktop](docs/screenshots/receipt-real-desktop.png) | ![Real receipt, mobile](docs/screenshots/receipt-real-mobile.png) |
+| Desktop receipt for `8E4cTj2Y…` (demo video) | Mobile receipt for `2JNyWu8o…` |
 
 ## Demo walkthrough (about 2 minutes)
 
