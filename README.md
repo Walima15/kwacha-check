@@ -8,6 +8,8 @@ No spreadsheets, no mental maths, no "what's the dollar rate today?". Built for 
 
 ![Kwacha Check on desktop](docs/screenshots/desktop-terminal.png)
 
+**Live app:** [kwacha-check-zm.netlify.app](https://kwacha-check-zm.netlify.app) · **Source:** [github.com/Walima15/kwacha-check](https://github.com/Walima15/kwacha-check)
+
 | POS-style amount entry | Solana Pay QR | New to crypto? |
 | --- | --- | --- |
 | ![Amount screen](docs/screenshots/mobile-amount.png) | ![Payment QR](docs/screenshots/mobile-payment-qr.png) | ![USDC explainer](docs/screenshots/mobile-usdc-explainer.png) |
@@ -82,7 +84,7 @@ See [`.env.example`](.env.example). Only placeholders are committed; `.env*` fil
 
 ## Deploy to Netlify
 
-The repo is Netlify-ready (`netlify.toml`). Netlify detects Next.js and applies its Next.js runtime automatically, so the API routes in `src/app/api/*` run as Netlify Functions with no extra setup.
+The live site is [kwacha-check-zm.netlify.app](https://kwacha-check-zm.netlify.app), deployed from this repo with the Netlify CLI. The repo is Netlify-ready (`netlify.toml`). Netlify detects Next.js and applies its Next.js runtime automatically, so the API routes in `src/app/api/*` run as Netlify Functions with no extra setup.
 
 1. In Netlify: **Add new project → Import an existing project → GitHub →** `kwacha-check`.
 2. Build command `npm run build`, publish directory `.next` (both come from `netlify.toml`).
