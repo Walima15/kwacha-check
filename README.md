@@ -1,0 +1,120 @@
+# Kwacha Check
+
+**Price it in kwacha. Get paid in USDC on Solana.**
+
+Kwacha Check is a mobile-first payment page for small sellers in Zambia and across Africa. A seller types a price in **Zambian kwacha** (or naira, Kenyan shillings, cedi, rand or US dollars). The app shows, live, what that is in **USDC** and **SOL** using CoinGecko data, then turns it into a **Solana Pay QR code**. When the customer pays, the app finds the transaction on Solana, checks it, and shows a receipt with the locked rate and an Explorer link.
+
+No spreadsheets, no mental maths, no "what's the dollar rate today?". Built for the Superteam × CoinGecko **Long Tail** hackathon, Consumer Apps track. Built from scratch in December 2026.
+
+| Enter a price | Show the QR | New to crypto? |
+| --- | --- | --- |
+| ![Amount screen](docs/screenshots/02-amount-ready.png) | ![Payment QR](docs/screenshots/04-payment-qr.png) | ![USDC explainer](docs/screenshots/03-usdc-explainer.png) |
+
+## What it does
+
+1. **Type the price** in ZMW (default), NGN, KES, GHS, ZAR or USD. Quick-amount chips cover everyday prices.
+2. **See the live value** in USDC and SOL, with the rate, how fresh it is, and "Data by CoinGecko API".
+3. **Add your wallet** (or tap "Use my wallet" after connecting) and an optional note, e.g. "2 bags of mealie meal".
+4. **Create the QR.** The server locks the CoinGecko rate at that moment and builds a Solana Pay transfer request for the exact USDC amount, with a unique reference key.
+5. **Customer pays** by scanning with Phantom, Solflare or any Solana Pay wallet, by opening the link on their phone, or with **Pay with connected wallet** in the browser.
+6. **Receipt.** The app polls Solana, validates the transfer, and shows: local amount, USDC amount, locked rate and time, confirmation time, signature and a Solana Explorer link for the right cluster.
+
+A Devnet / Mainnet switch sits at the top. It starts on **Devnet** so anyone can try it with free test USDC.
+
+## How CoinGecko API is used
+
+All CoinGecko calls happen in Next.js server routes (`src/lib/server/coingecko.ts`, `GET /api/quote`). The key is read from `COINGECKO_API_KEY` on the server and never reaches the browser.
+
+| Endpoint | Why |
+| --- | --- |
+| `/simple/supported_vs_currencies` | Finds which of our currencies CoinGecko quotes directly (cached 12 h). |
+| `/simple/price?ids=usd-coin,solana&vs_currencies=…&include_24hr_change=true&include_last_updated_at=true` | Live USDC and SOL prices in every directly supported currency, plus SOL's 24 h change and the last-update time. |
+| `/exchange_rates` | Rates for currencies CoinGecko doesn't list as a `vs_currency`. |
+
+**ZMW, KES and GHS are not in `supported_vs_currencies`** (checked 10 Dec 2026: only USD, NGN and ZAR of our six are listed). For those, Kwacha Check derives the price from CoinGecko's own `/exchange_rates` table, which lists units of each currency per 1 BTC:
+
+```
+price_in_ZMW = price_in_USD × rates.zmw.value / rates.usd.value
+```
+
+Every number stays CoinGecko-sourced, and the UI says when a rate is derived. (`/simple/price` does return a value for `zmw` today even though it is unlisted; we don't rely on undocumented behaviour.)
+
+- Quotes are cached in memory for 30 s and at the CDN for 30 s; if CoinGecko is briefly unreachable the last good quote (up to 10 min old) is shown and marked "Cached".
+- `COINGECKO_API_PLAN=pro` (default when a key is set) uses `https://pro-api.coingecko.com/api/v3` with `x-cg-pro-api-key`, which is what the hackathon Analyst key needs. `COINGECKO_API_PLAN=demo` uses `https://api.coingecko.com/api/v3` with `x-cg-demo-api-key`. With no key, the keyless public API is used for local testing.
+- Attribution "Data by CoinGecko API" links to coingecko.com/en/api wherever prices appear.
+
+## How Solana is used
+
+- **Solana Pay transfer requests** (`@solana/pay` `encodeURL`): recipient, `spl-token` = USDC mint, amount, a fresh `reference` address, label and message, rendered as a QR code (`POST /api/payments`).
+- **Wallet payments** (`@solana/wallet-adapter`): Phantom, Solflare, Backpack and other Wallet Standard wallets. The app builds a `TransferChecked` USDC instruction with the reference key attached (and creates the merchant's USDC account if it's missing), then asks the wallet to sign and send.
+- **On-chain confirmation** (`GET /api/payments/status`): the server polls `findReference` for the reference key, then `validateTransfer` checks the recipient, USDC mint, amount and reference before the receipt is shown.
+- **Networks**: Devnet USDC `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`, Mainnet USDC `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`. Explorer links carry `?cluster=devnet` on Devnet.
+
+## Run it locally
+
+Requires Node.js 20+.
+
+```bash
+git clone https://github.com/Walima15/kwacha-check.git
+cd kwacha-check
+npm install
+cp .env.example .env.local   # add your CoinGecko key (optional for a quick look)
+npm run dev                  # http://localhost:3000
+```
+
+Other scripts: `npm test` (Vitest: rate conversion, CoinGecko derivation, Solana Pay URL encoding), `npm run lint`, `npm run build`.
+
+### Environment variables
+
+See [`.env.example`](.env.example). Only placeholders are committed; `.env*` files are git-ignored.
+
+| Variable | Where | Purpose |
+| --- | --- | --- |
+| `COINGECKO_API_KEY` | server | CoinGecko key. Empty = keyless public API. |
+| `COINGECKO_API_PLAN` | server | `pro` (Analyst/Pro) or `demo`. |
+| `NEXT_PUBLIC_SOLANA_RPC_DEVNET` / `_MAINNET` | browser | RPC for wallet sends. Defaults to public Solana RPCs. |
+| `SOLANA_RPC_DEVNET` / `_MAINNET` | server | Optional private RPC for payment confirmation. |
+| `NEXT_PUBLIC_DEFAULT_RECIPIENT` | browser | Optional default "Pay to" wallet. |
+| `NEXT_PUBLIC_MERCHANT_LABEL` | browser | Label shown in the customer's wallet. |
+
+## Deploy to Netlify
+
+The repo is Netlify-ready (`netlify.toml`). Netlify detects Next.js and applies its Next.js runtime automatically, so the API routes in `src/app/api/*` run as Netlify Functions with no extra setup.
+
+1. In Netlify: **Add new project → Import an existing project → GitHub →** `kwacha-check`.
+2. Build command `npm run build`, publish directory `.next` (both come from `netlify.toml`).
+3. **Site configuration → Environment variables**: add `COINGECKO_API_KEY` (mark it secret, scope: Functions/Runtime) and `COINGECKO_API_PLAN=pro`. Optionally add the RPC and recipient variables.
+4. Deploy. Check `https://<your-site>.netlify.app/api/quote` returns `"ok": true` and `"mode": "pro"`.
+
+Notes for the free plan: functions time out after 10 s (our outbound calls time out at 8 s); `/api/quote` sets `Netlify-CDN-Cache-Control` so most visitors are served from the CDN and API usage stays low.
+
+## Demo walkthrough (about 2 minutes)
+
+1. Open the app on a phone. It's on **Devnet**. Type **K150**: it shows ≈ 7.04 USDC and ≈ 0.12 SOL, "Live", and notes that the ZMW rate is derived from CoinGecko's exchange-rate table.
+2. Switch to **NGN** and **KES** to show the same price logic across currencies.
+3. Paste the merchant wallet, add "2 bags of mealie meal", tap **Create QR**. The rate is locked and shown.
+4. On a second phone, scan with Phantom (Devnet, with test USDC from [faucet.circle.com](https://faucet.circle.com)) and approve. Or, on desktop, **Pay with connected wallet**.
+5. Within seconds the status flips to **Payment received**: the receipt shows K150.00, the USDC amount, the locked rate and time, and the signature. Tap **View on Solana Explorer**.
+6. Open **What is USDC?** to show the beginner explainer.
+
+## Project structure
+
+```
+src/app/page.tsx                    app shell
+src/app/api/quote/route.ts          CoinGecko quote (server)
+src/app/api/payments/route.ts       create Solana Pay request, lock rate (server)
+src/app/api/payments/status/route.ts findReference + validateTransfer (server)
+src/lib/server/coingecko.ts         CoinGecko client, plan switch, ZMW derivation, cache
+src/lib/convert.ts                  integer-safe conversion helpers
+src/lib/solana.ts                   networks, mints, Solana Pay URL, Explorer links
+src/components/*                    UI (amount, QR/payment, receipt, explainer, wallet)
+```
+
+## Limitations and next steps
+
+- Payment requests are stateless: the browser keeps the request while it polls. A small database would let sellers see their payment history across devices.
+- Paying with any token (swap to USDC) and a printable receipt are natural next steps.
+
+## License
+
+[MIT](LICENSE) © 2026 Mwila Alfred Walima

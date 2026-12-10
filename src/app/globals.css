@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0c1511;
+  --color-ink-2: #2a332e;
+  --color-muted: #6b736d;
+  --color-paper: #f4f2ea;
+  --color-card: #ffffff;
+  --color-line: #e5e1d4;
+  --color-line-2: #d6d1c1;
+  --color-leaf: #0f7a45;
+  --color-leaf-deep: #0a4e2d;
+  --color-leaf-soft: #e3f1e8;
+  --color-copper: #df7420;
+  --color-copper-soft: #fbeadb;
+  --color-danger: #b42318;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Remove number-input spinners; we use inputmode="decimal" on a text input anyway. */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.8); opacity: 0.7; }
+  80%, 100% { transform: scale(2.2); opacity: 0; }
+}
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: pulse-ring 1.6s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+.check-draw {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: draw 0.6s 0.15s ease-out forwards;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.rise {
+  animation: rise 0.35s ease-out both;
+}
+
+/* Wallet-adapter modal: match the app palette. */
+.wallet-adapter-modal-wrapper {
+  background: #ffffff !important;
+  color: var(--color-ink) !important;
+  border-radius: 20px !important;
+  font-family: var(--font-sans) !important;
+}
+.wallet-adapter-modal-title,
+.wallet-adapter-modal-list .wallet-adapter-button {
+  color: var(--color-ink) !important;
+  font-family: var(--font-sans) !important;
+}
+.wallet-adapter-modal-list .wallet-adapter-button:not([disabled]):hover {
+  background: var(--color-paper) !important;
+}
+.wallet-adapter-modal-button-close {
+  background: var(--color-paper) !important;
+}
+.wallet-adapter-modal-list-more,
+.wallet-adapter-modal-middle-button {
+  color: var(--color-ink) !important;
+}
