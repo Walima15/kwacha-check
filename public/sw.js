@@ -1,6 +1,6 @@
 /* Kwacha Check service worker: cache the shell and receipt pages so a seller can reopen a receipt offline. */
-const CACHE = "kwacha-check-v1";
-const PRECACHE = ["/", "/history", "/cash-out", "/receipt", "/icon.svg", "/manifest.webmanifest"];
+const CACHE = "kwacha-check-v2";
+const PRECACHE = ["/", "/history", "/cash-out", "/receipt", "/budget", "/pilot", "/icon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

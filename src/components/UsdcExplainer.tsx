@@ -2,6 +2,8 @@
 
 import { useState, type ReactNode } from "react";
 import { Sheet } from "./ui/Sheet";
+import { useI18n } from "./LocaleProvider";
+import type { MessageKey } from "@/lib/i18n";
 
 const Icon = ({ children }: { children: ReactNode }) => (
   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-hairline bg-surface-2 text-molten">
@@ -11,10 +13,10 @@ const Icon = ({ children }: { children: ReactNode }) => (
   </span>
 );
 
-const POINTS: { title: string; body: string; icon: ReactNode }[] = [
+const POINTS: { title: MessageKey; body: MessageKey; icon: ReactNode }[] = [
   {
-    title: "A digital US dollar",
-    body: "1 USDC is designed to always be worth about 1 US dollar. Circle, a regulated US company, holds cash and short-term US bonds to back every coin.",
+    title: "explainer.p1t",
+    body: "explainer.p1b",
     icon: (
       <>
         <circle cx="10" cy="10" r="7.5" />
@@ -23,8 +25,8 @@ const POINTS: { title: string; body: string; icon: ReactNode }[] = [
     ),
   },
   {
-    title: "Lives in a Solana wallet",
-    body: "You keep USDC in an app like Phantom or Solflare. You hold the keys yourself; there is no bank account or card needed to receive it.",
+    title: "explainer.p2t",
+    body: "explainer.p2b",
     icon: (
       <>
         <rect x="2.5" y="4.5" width="15" height="11" rx="2.5" />
@@ -33,13 +35,13 @@ const POINTS: { title: string; body: string; icon: ReactNode }[] = [
     ),
   },
   {
-    title: "Fast and almost free",
-    body: "Sending USDC on Solana settles in seconds and the network fee is usually less than one ngwee, whether you send K10 or K10,000.",
+    title: "explainer.p3t",
+    body: "explainer.p3b",
     icon: <path d="M11 2.5 4.5 11H10l-1 6.5L15.5 9H10l1-6.5Z" />,
   },
   {
-    title: "Why price in kwacha?",
-    body: "Your customers think in kwacha. Kwacha Check turns the kwacha price into the exact USDC amount using live CoinGecko rates, so nobody has to do the maths.",
+    title: "explainer.p4t",
+    body: "explainer.p4b",
     icon: (
       <>
         <path d="M5 3.5v13M5 10.5l6-7M7 8.5l5.5 8" />
@@ -51,6 +53,7 @@ const POINTS: { title: string; body: string; icon: ReactNode }[] = [
 
 export function UsdcExplainer() {
   const [open, setOpen] = useState(false);
+  const { t } = useI18n();
   return (
     <>
       <button
@@ -66,8 +69,8 @@ export function UsdcExplainer() {
           </svg>
         </span>
         <span className="flex-1">
-          <span className="block text-[15px] font-semibold text-fg">New to this? What is USDC?</span>
-          <span className="block text-[13px] text-fg-3">A 30-second explainer</span>
+          <span className="block text-[15px] font-semibold text-fg">{t("explainer.openTitle")}</span>
+          <span className="block text-[13px] text-fg-3">{t("explainer.openSub")}</span>
         </span>
         <span className="grid h-9 w-9 place-items-center rounded-full border border-hairline text-fg-3 transition group-hover:translate-x-0.5 group-hover:text-fg">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
@@ -76,20 +79,20 @@ export function UsdcExplainer() {
         </span>
       </button>
 
-      <Sheet open={open} onClose={() => setOpen(false)} title="What is USDC?">
+      <Sheet open={open} onClose={() => setOpen(false)} title={t("explainer.title")}>
         <ol className="space-y-5">
           {POINTS.map((p) => (
             <li key={p.title} className="flex gap-4">
               <Icon>{p.icon}</Icon>
               <div>
-                <p className="text-[15px] font-semibold text-fg">{p.title}</p>
-                <p className="mt-1 text-[13.5px] leading-relaxed text-fg-2">{p.body}</p>
+                <p className="text-[15px] font-semibold text-fg">{t(p.title)}</p>
+                <p className="mt-1 text-[13.5px] leading-relaxed text-fg-2">{t(p.body)}</p>
               </div>
             </li>
           ))}
         </ol>
         <p className="mt-6 rounded-2xl border border-hairline bg-surface-2 p-4 text-[12.5px] leading-relaxed text-fg-3">
-          Trying it out? The app starts on Devnet, Solana&apos;s free test network. Get test USDC from{" "}
+          {t("explainer.try")}{" "}
           <a className="font-medium text-molten underline underline-offset-2" href="https://faucet.circle.com" target="_blank" rel="noopener noreferrer">
             faucet.circle.com
           </a>

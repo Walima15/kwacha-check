@@ -16,6 +16,7 @@ import { formatToken, toBaseUnits, USDC_DECIMALS } from "@/lib/convert";
 import { NETWORKS, shortAddress } from "@/lib/solana";
 import type { PaymentRequest } from "@/lib/types";
 import { Logo } from "./Logo";
+import { useI18n } from "./LocaleProvider";
 
 type Status = "waiting" | "sending" | "seen" | "invalid";
 
@@ -32,14 +33,19 @@ export function PaymentView({
   const [status, setStatus] = useState<Status>("waiting");
   const [message, setMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const { t } = useI18n();
+  const tRef = useRef(t);
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
   const { connection } = useConnection();
   const { publicKey, sendTransaction } = useWallet();
   const { setVisible } = useWalletModal();
   const done = useRef(false);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
+    const tick = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(tick);
   }, []);
   // Keep the latest callback without restarting the polling loop on every parent render.
   const onConfirmedRef = useRef(onConfirmed);
@@ -75,8 +81,8 @@ export function PaymentView({
           setStatus("invalid");
           setMessage(
             data.error === "amount not transferred"
-              ? "A payment arrived but it was less than the amount asked."
-              : `A transaction was found but it didn't match this request (${data.error}).`,
+              ? tRef.current("pay.underpaid")
+              : tRef.current("pay.mismatch", { error: String(data.error ?? "") }),
           );
         } else if (data.signature) {
           setStatus((s) => (s === "invalid" ? s : "seen"));
@@ -86,10 +92,10 @@ export function PaymentView({
       }
     };
     poll();
-    const t = setInterval(poll, 2500);
+    const pollTimer = setInterval(poll, 2500);
     return () => {
       done.current = true;
-      clearInterval(t);
+      clearInterval(pollTimer);
     };
   }, [request]);
 
@@ -111,8 +117,8 @@ export function PaymentView({
       if (!balance || BigInt(balance.value.amount) < amount) {
         throw new Error(
           request.network === "devnet"
-            ? "This wallet doesn't have enough devnet USDC. Get free test USDC at faucet.circle.com."
-            : "This wallet doesn't have enough USDC.",
+            ? t("pay.needDevnetUsdc")
+            : t("pay.needUsdc"),
         );
       }
 
@@ -130,7 +136,7 @@ export function PaymentView({
     } catch (e) {
       setStatus("waiting");
       const msg = e instanceof Error ? e.message : String(e);
-      setMessage(/reject|cancel/i.test(msg) ? "You cancelled in your wallet." : msg);
+      setMessage(/reject|cancel/i.test(msg) ? t("pay.cancelled") : msg);
     }
   }
 
@@ -158,13 +164,13 @@ export function PaymentView({
         <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <path d="M12 5l-5 5 5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        Change amount
+        {t("pay.changeAmount")}
       </button>
 
       <div className="mt-2 grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-6">
         <section className="panel ring-molten overflow-hidden rounded-[28px] p-5 text-center sm:p-7" aria-label="Payment request">
           <div className="pointer-events-none absolute -top-32 left-1/2 h-64 w-[120%] -translate-x-1/2 rounded-full bg-molten/15 blur-[90px]" />
-          <Stepper step={step} invalid={status === "invalid"} />
+          <Stepper step={step} invalid={status === "invalid"} t={t} />
 
           <p className="relative mt-6 text-[13px] font-medium text-fg-3">{request.message}</p>
           <p className="num relative mt-2 font-display text-[42px] font-medium leading-none tracking-[-0.04em] sm:text-[52px]">
@@ -204,9 +210,9 @@ export function PaymentView({
               </span>
             </div>
           </div>
-          <p className="relative mt-5 text-[12.5px] text-fg-3">Scan with Phantom, Solflare or any Solana Pay wallet</p>
+          <p className="relative mt-5 text-[12.5px] text-fg-3">{t("pay.scan")}</p>
 
-          <StatusPill status={status} />
+          <StatusPill status={status} t={t} />
           <AnimatePresence>
             {message && (
               <motion.p initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="relative mt-3 text-[13px] text-danger">
@@ -224,7 +230,7 @@ export function PaymentView({
               disabled={status === "sending"}
               className="sheen relative flex h-14 items-center justify-center gap-2 overflow-hidden rounded-2xl bg-molten text-[15px] font-semibold text-void shadow-[0_18px_40px_-16px_rgba(255,140,50,0.75),inset_0_1px_0_rgba(255,255,255,0.45)] transition active:scale-[0.99] disabled:opacity-60"
             >
-              {status === "sending" ? "Approve in your wallet…" : publicKey ? "Pay with connected wallet" : "Connect a wallet to pay here"}
+              {status === "sending" ? t("pay.approve") : publicKey ? t("pay.payConnected") : t("pay.connectToPay")}
             </button>
             <div className="grid grid-cols-2 gap-2.5">
               <a
@@ -234,7 +240,7 @@ export function PaymentView({
                 <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M9 3h4v4M13 3 7.5 8.5M12 9.5V12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h2.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                Open wallet app
+                {t("pay.openWallet")}
               </a>
               <button
                 type="button"
@@ -251,7 +257,7 @@ export function PaymentView({
                     exit={{ opacity: 0, scale: 0.9 }}
                     transition={{ duration: 0.15 }}
                   >
-                    {copied ? "Copied ✓" : "Copy pay link"}
+                    {copied ? t("pay.copied") : t("pay.copyLink")}
                   </motion.span>
                 </AnimatePresence>
               </button>
@@ -263,8 +269,8 @@ export function PaymentView({
               <span className={`live-dot h-2 w-2 rounded-full ${status === "seen" ? "bg-glacier text-glacier" : "bg-molten text-molten"}`} />
             </span>
             <div className="flex-1">
-              <p className="text-[14px] font-semibold text-fg">Listening on Solana {NETWORKS[request.network].label}</p>
-              <p className="font-mono text-[11.5px] text-fg-3">Checking the chain every 2.5 s</p>
+              <p className="text-[14px] font-semibold text-fg">{t("pay.listening", { network: NETWORKS[request.network].label })}</p>
+              <p className="font-mono text-[11.5px] text-fg-3">{t("pay.checking")}</p>
             </div>
             <span className="num font-mono text-[15px] text-fg-2" aria-label="Time since request">
               {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
@@ -272,11 +278,11 @@ export function PaymentView({
           </div>
 
           <dl className="panel rounded-[24px] px-5 py-1.5 text-[13px]">
-            <Row k="Rate locked" v={`1 USDC = ${formatMoney(request.rate, request.currency, 2)}`} />
-            <Row k="Locked at" v={locked.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} />
-            <Row k="Rate source" v={request.rateSource === "derived" ? "CoinGecko (cross rate)" : "CoinGecko"} />
-            <Row k="Pay to" v={shortAddress(request.recipient, 6)} mono />
-            <Row k="Reference" v={shortAddress(request.reference, 6)} mono last />
+            <Row k={t("pay.rateLocked")} v={`1 USDC = ${formatMoney(request.rate, request.currency, 2)}`} />
+            <Row k={t("pay.lockedAt")} v={locked.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} />
+            <Row k={t("pay.rateSource")} v={request.rateSource === "derived" ? t("pay.crossRate") : "CoinGecko"} />
+            <Row k={t("pay.payTo")} v={shortAddress(request.recipient, 6)} mono />
+            <Row k={t("pay.reference")} v={shortAddress(request.reference, 6)} mono last />
           </dl>
 
           <p className="flex items-start gap-2 px-1 text-[12px] leading-relaxed text-fg-3">
@@ -284,7 +290,7 @@ export function PaymentView({
               <rect x="2.5" y="6" width="9" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.2" />
               <path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6" stroke="currentColor" strokeWidth="1.2" />
             </svg>
-            The rate is locked for this request. Kwacha Check confirms the payment directly on Solana before showing a receipt.
+            {t("pay.lockedNote")}
           </p>
         </div>
       </div>
@@ -292,8 +298,16 @@ export function PaymentView({
   );
 }
 
-function Stepper({ step, invalid }: { step: number; invalid: boolean }) {
-  const steps = ["Request created", "Waiting for payment", "Confirmed"];
+function Stepper({
+  step,
+  invalid,
+  t,
+}: {
+  step: number;
+  invalid: boolean;
+  t: (key: "pay.step1" | "pay.step2" | "pay.step3") => string;
+}) {
+  const steps = [t("pay.step1"), t("pay.step2"), t("pay.step3")];
   return (
     <ol className="relative flex items-start justify-between gap-2 text-left" aria-label="Payment progress">
       {steps.map((label, i) => {
@@ -350,12 +364,18 @@ function Corners() {
   );
 }
 
-function StatusPill({ status }: { status: Status }) {
+function StatusPill({
+  status,
+  t,
+}: {
+  status: Status;
+  t: (key: "pay.waiting" | "pay.sending" | "pay.seen" | "pay.invalid") => string;
+}) {
   const map: Record<Status, [string, string]> = {
-    waiting: ["Waiting for payment", "border-molten/30 bg-molten/10 text-molten"],
-    sending: ["Waiting for wallet approval", "border-molten/30 bg-molten/10 text-molten"],
-    seen: ["Payment seen · confirming on Solana", "border-glacier/30 bg-glacier/10 text-glacier"],
-    invalid: ["Payment didn't match", "border-danger/40 bg-danger/10 text-danger"],
+    waiting: [t("pay.waiting"), "border-molten/30 bg-molten/10 text-molten"],
+    sending: [t("pay.sending"), "border-molten/30 bg-molten/10 text-molten"],
+    seen: [t("pay.seen"), "border-glacier/30 bg-glacier/10 text-glacier"],
+    invalid: [t("pay.invalid"), "border-danger/40 bg-danger/10 text-danger"],
   };
   const [label, cls] = map[status];
   return (

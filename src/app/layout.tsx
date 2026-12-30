@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Unbounded } from "next/font/google";
 import "@solana/wallet-adapter-react-ui/styles.css";
 import "./globals.css";
 import { PwaRegister } from "@/components/PwaRegister";
+import { LocaleProvider } from "@/components/LocaleProvider";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -29,7 +30,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${unbounded.variable} h-full antialiased`}>
       <body className="min-h-full">
         <PwaRegister />
-        <div className="relative z-[1]">{children}</div>
+        <LocaleProvider>
+          <div className="relative z-[1]">{children}</div>
+        </LocaleProvider>
       </body>
     </html>
   );

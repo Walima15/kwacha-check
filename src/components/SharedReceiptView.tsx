@@ -10,6 +10,8 @@ import { decodeReceiptQuery, receiptFromHistory, whatsappShareUrl, type SharedRe
 import { explorerTxUrl, NETWORKS, shortAddress } from "@/lib/solana";
 import type { HistoryEntry } from "@/lib/types";
 import { CoinGeckoCredit, Logo, Wordmark } from "./Logo";
+import { LanguageSwitch } from "./LanguageSwitch";
+import { useI18n } from "./LocaleProvider";
 
 const OFFLINE_KEY = "kwacha-check:last-receipt";
 
@@ -21,6 +23,7 @@ function fmt(iso: string | null) {
 
 export function SharedReceiptView() {
   const params = useSearchParams();
+  const { t } = useI18n();
   const shared = useMemo(() => decodeReceiptQuery(params), [params]);
   const [chainNote, setChainNote] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
@@ -63,7 +66,7 @@ export function SharedReceiptView() {
       .then((data) => {
         if (!data.ok) throw new Error(data.error || "Could not verify");
         if (!data.found) {
-          setChainNote("This signature was not found on Solana yet.");
+          setChainNote("notFound");
           return;
         }
         const p = data.payment as { recipient?: string; payer?: string | null; usdcAmount?: number; confirmedAt?: string; status?: string };
@@ -78,12 +81,12 @@ export function SharedReceiptView() {
               }
             : prev,
         );
-        setChainNote(p.status === "failed" ? "The transaction failed on-chain." : "Verified on Solana.");
+        setChainNote(p.status === "failed" ? "failed" : "verified");
         setOffline(false);
       })
       .catch(() => {
         setOffline(true);
-        setChainNote("Offline or RPC unavailable. Showing the receipt saved on this device or in the link.");
+        setChainNote("offline");
       });
   }, [shared]);
 
@@ -119,9 +122,9 @@ export function SharedReceiptView() {
     return (
       <main className="mx-auto max-w-[460px] px-4 py-16 text-center">
         <Wordmark />
-        <p className="mt-6 text-[15px] text-fg-2">This receipt link is missing a Solana signature. Open History or complete a payment first.</p>
+        <p className="mt-6 text-[15px] text-fg-2">{t("receipt.missing")}</p>
         <Link href="/" className="mt-6 inline-flex min-h-[44px] items-center text-molten">
-          Back to checkout
+          {t("receipt.back")}
         </Link>
       </main>
     );
@@ -150,9 +153,12 @@ export function SharedReceiptView() {
         <Link href="/" aria-label="Kwacha Check home">
           <Wordmark compact />
         </Link>
-        <Link href="/history" className="text-[13px] font-semibold text-fg-3">
-          History
-        </Link>
+        <div className="flex items-center gap-2">
+          <LanguageSwitch />
+          <Link href="/history" className="text-[13px] font-semibold text-fg-3">
+            {t("nav.history")}
+          </Link>
+        </div>
       </div>
 
       <div className="ticket px-6 pb-7 pt-8">
@@ -166,7 +172,7 @@ export function SharedReceiptView() {
           </span>
         </div>
         <div className="mt-6 text-center">
-          <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-paper-ink/55">Amount paid</p>
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-paper-ink/55">{t("receipt.amountPaid")}</p>
           <p className="num mt-1.5 font-display text-[40px] font-semibold leading-none tracking-[-0.04em]">
             {live.localAmount != null && live.currency ? formatMoney(live.localAmount, live.currency) : "—"}
           </p>
@@ -176,14 +182,14 @@ export function SharedReceiptView() {
         </div>
         <div className="tear my-6" />
         <dl className="space-y-2.5 font-mono text-[12px]">
-          <Row k="For" v={live.message || "—"} />
-          <Row k="Rate (locked)" v={live.rate != null && live.currency ? `1 USDC = ${formatMoney(live.rate, live.currency, 2)}` : "—"} />
-          <Row k="Confirmed at" v={fmt(live.confirmedAt)} />
-          <Row k="Network" v={`Solana ${NETWORKS[live.network].label}`} />
-          <Row k="Paid to" v={live.recipient ? shortAddress(live.recipient, 6) : "—"} />
-          <Row k="Payer" v={live.payer ? shortAddress(live.payer, 6) : "—"} />
+          <Row k={t("receipt.for")} v={live.message || "—"} />
+          <Row k={t("receipt.rateLocked")} v={live.rate != null && live.currency ? `1 USDC = ${formatMoney(live.rate, live.currency, 2)}` : "—"} />
+          <Row k={t("receipt.confirmedAt")} v={fmt(live.confirmedAt)} />
+          <Row k={t("receipt.network")} v={`Solana ${NETWORKS[live.network].label}`} />
+          <Row k={t("receipt.paidTo")} v={live.recipient ? shortAddress(live.recipient, 6) : "—"} />
+          <Row k={t("receipt.payer")} v={live.payer ? shortAddress(live.payer, 6) : "—"} />
           <Row
-            k="Signature"
+            k={t("receipt.signature")}
             v={
               <a href={explorer} target="_blank" rel="noopener noreferrer" className="underline decoration-paper-ink/40 underline-offset-2">
                 {shortAddress(live.signature, 6)}
@@ -193,7 +199,17 @@ export function SharedReceiptView() {
         </dl>
         <div className="tear my-6" />
         <p className="text-center font-mono text-[10px] uppercase tracking-wider text-paper-ink/50">
-          {offline ? "Saved copy" : chainNote || "Receipt"}
+          {offline
+            ? t("receipt.saved")
+            : chainNote === "notFound"
+              ? t("receipt.notFound")
+              : chainNote === "failed"
+                ? t("receipt.failed")
+                : chainNote === "verified"
+                  ? t("receipt.verifiedSolana")
+                  : chainNote === "offline"
+                    ? t("receipt.offline")
+                    : t("history.receipt")}
         </p>
       </div>
 
@@ -204,14 +220,14 @@ export function SharedReceiptView() {
           rel="noopener noreferrer"
           className="sheen relative flex h-14 items-center justify-center overflow-hidden rounded-2xl bg-molten text-[15px] font-semibold text-void"
         >
-          View on Solana Explorer ↗
+          {t("receipt.explorer")}
         </a>
         <div className="grid grid-cols-2 gap-2.5">
           <button type="button" onClick={shareWhatsApp} className="h-12 rounded-2xl border border-hairline-2 bg-surface-2 text-[14px] font-semibold">
-            WhatsApp
+            {t("receipt.whatsapp")}
           </button>
           <button type="button" onClick={() => window.print()} className="h-12 rounded-2xl border border-hairline-2 bg-surface-2 text-[14px] font-semibold">
-            Print
+            {t("receipt.print")}
           </button>
         </div>
         <button
@@ -219,7 +235,7 @@ export function SharedReceiptView() {
           onClick={() => navigator.clipboard.writeText(shareUrl).catch(() => {})}
           className="h-12 rounded-2xl border border-hairline-2 bg-surface-2 text-[14px] font-semibold"
         >
-          Copy receipt link
+          {t("receipt.copyLink")}
         </button>
       </div>
       <div className="no-print mt-2 flex justify-center">

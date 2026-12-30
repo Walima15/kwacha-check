@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { NETWORKS, type Network } from "@/lib/solana";
+import { useI18n } from "./LocaleProvider";
 
 export function NetworkSwitch({
   network,
@@ -12,6 +13,7 @@ export function NetworkSwitch({
   onChange: (n: Network) => void;
   disabled: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <div
       className={`relative flex h-11 items-center rounded-full border border-hairline bg-surface/80 p-1 backdrop-blur ${disabled ? "opacity-50" : ""}`}
@@ -45,12 +47,12 @@ export function NetworkSwitch({
             {NETWORKS[n].label}
             {n === "devnet" && (
               <span className="rounded-[5px] bg-molten/15 px-1 py-px font-mono text-[9.5px] font-semibold uppercase tracking-wider text-molten">
-                Test
+                {t("network.test")}
               </span>
             )}
             {n === "mainnet" && (
               <span className="rounded-[5px] bg-glacier/15 px-1 py-px font-mono text-[9.5px] font-semibold uppercase tracking-wider text-glacier">
-                Real
+                {t("network.real")}
               </span>
             )}
           </button>

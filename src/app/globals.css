@@ -229,6 +229,12 @@ input::-webkit-inner-spin-button {
   }
 }
 
+/* Print: A4 flyer */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
 /* Print: receipt ticket only */
 @media print {
   body {
@@ -246,6 +252,10 @@ input::-webkit-inner-spin-button {
   .receipt-print {
     margin: 0 auto;
     max-width: 420px;
+  }
+  .flyer-page {
+    background: #fff !important;
+    padding: 0 !important;
   }
 }
 

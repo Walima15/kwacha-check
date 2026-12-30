@@ -11,6 +11,9 @@ import { explorerTxUrl, isValidAddress, NETWORKS, shortAddress } from "@/lib/sol
 import type { HistoryEntry, QuoteResponse } from "@/lib/types";
 import { useNetwork } from "./Providers";
 import { AppNav } from "./AppNav";
+import { LanguageSwitch } from "./LanguageSwitch";
+import { useI18n } from "./LocaleProvider";
+import { SiteFooter } from "./SiteFooter";
 import { Wordmark } from "./Logo";
 import { WalletButton } from "./WalletButton";
 import { NetworkSwitch } from "./NetworkSwitch";
@@ -24,6 +27,7 @@ function browserStore(): HistoryStore {
 export function HistoryView() {
   const { network, setNetwork } = useNetwork();
   const { publicKey } = useWallet();
+  const { t } = useI18n();
   const [recipient, setRecipient] = useState("");
   const [rows, setRows] = useState<HistoryEntry[]>([]);
   const [loading, setLoading] = useState(false);
@@ -105,30 +109,34 @@ export function HistoryView() {
         <Link href="/" aria-label="Kwacha Check home">
           <Wordmark />
         </Link>
-        <div className="ml-auto">
+        <div className="ml-auto flex min-w-0 items-center gap-2">
+          <div className="hidden sm:block">
+            <LanguageSwitch />
+          </div>
           <WalletButton />
         </div>
       </header>
+      <div className="mt-3 sm:hidden">
+        <LanguageSwitch />
+      </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <AppNav />
         <NetworkSwitch network={network} onChange={setNetwork} disabled={false} />
       </div>
 
       <main className="mt-6">
-        <h1 className="font-display text-[28px] font-medium tracking-[-0.03em]">Payment history</h1>
-        <p className="mt-2 text-[14px] leading-relaxed text-fg-2">
-          Payments this device recorded, plus USDC credits found on Solana for your wallet. No paid backend.
-        </p>
+        <h1 className="font-display text-[28px] font-medium tracking-[-0.03em]">{t("history.title")}</h1>
+        <p className="mt-2 text-[14px] leading-relaxed text-fg-2">{t("history.intro")}</p>
 
         <label htmlFor="history-wallet" className="mt-6 block font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fg-3">
-          Seller wallet
+          {t("history.wallet")}
         </label>
         <div className="mt-2 flex gap-2">
           <input
             id="history-wallet"
             value={wallet}
             onChange={(e) => setRecipient(e.target.value.trim())}
-            placeholder="Paste a Solana address"
+            placeholder={t("recipient.placeholder")}
             spellCheck={false}
             className="h-[52px] min-w-0 flex-1 rounded-2xl border border-hairline bg-void/50 px-4 font-mono text-[13px] text-fg outline-none focus:border-molten/60"
           />
@@ -138,39 +146,43 @@ export function HistoryView() {
             disabled={loading}
             className="h-[52px] shrink-0 rounded-2xl border border-hairline-2 bg-surface-2 px-4 text-[13px] font-semibold text-fg"
           >
-            {loading ? "Looking up…" : "Refresh"}
+            {loading ? t("history.looking") : t("history.refresh")}
           </button>
         </div>
         {publicKey && publicKey.toBase58() !== wallet && (
           <button type="button" onClick={() => setRecipient(publicKey.toBase58())} className="mt-2 min-h-[44px] text-[12.5px] font-semibold text-molten">
-            Use my wallet
+            {t("recipient.useMine")}
           </button>
         )}
 
         <div className="mt-5 grid grid-cols-2 gap-3">
           <div className="panel rounded-[22px] p-4">
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-fg-3">Confirmed</p>
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-fg-3">{t("history.confirmed")}</p>
             <p className="num mt-1 font-display text-[22px]">{totals.count}</p>
           </div>
           <div className="panel rounded-[22px] p-4">
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-fg-3">USDC in</p>
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-fg-3">{t("history.usdcIn")}</p>
             <p className="num mt-1 font-display text-[22px]">{formatToken(totals.usdc)}</p>
           </div>
         </div>
 
-        {error && <p className="mt-4 text-[13px] text-danger">{error}. Showing payments saved on this device.</p>}
+        {error && (
+          <p className="mt-4 text-[13px] text-danger">
+            {error}. {t("history.errorSuffix")}
+          </p>
+        )}
 
         <ul className="mt-5 space-y-3">
           {rows.length === 0 && (
             <li className="panel rounded-[24px] p-5 text-[14px] text-fg-2">
-              No payments yet on {NETWORKS[network].label}. After a customer pays, the receipt is stored here. You can also paste the seller wallet to look up USDC credits on-chain.
+              {t("history.empty", { network: NETWORKS[network].label })}
             </li>
           )}
           {rows.map((row) => {
             const explorer = explorerTxUrl(row.signature, row.network);
             const local =
               row.localAmount != null && row.currency
-                ? `${formatMoney(row.localAmount, row.currency)}${row.zmwEstimated ? " est." : ""}`
+                ? `${formatMoney(row.localAmount, row.currency)}${row.zmwEstimated ? ` ${t("history.est")}` : ""}`
                 : "ZMW —";
             return (
               <li key={`${row.network}:${row.signature}`} className="panel rounded-[24px] p-4">
@@ -189,16 +201,16 @@ export function HistoryView() {
                 </div>
                 <dl className="mt-3 space-y-1.5 text-[12.5px] text-fg-2">
                   <div className="flex justify-between gap-3">
-                    <dt className="text-fg-3">When</dt>
+                    <dt className="text-fg-3">{t("history.when")}</dt>
                     <dd>{new Date(row.confirmedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-fg-3">Payer</dt>
-                    <dd className="font-mono">{row.payer ? shortAddress(row.payer, 4) : "Unknown"}</dd>
+                    <dt className="text-fg-3">{t("history.payer")}</dt>
+                    <dd className="font-mono">{row.payer ? shortAddress(row.payer, 4) : t("history.unknown")}</dd>
                   </div>
                   {row.message && (
                     <div className="flex justify-between gap-3">
-                      <dt className="text-fg-3">For</dt>
+                      <dt className="text-fg-3">{t("history.for")}</dt>
                       <dd className="text-right">{row.message}</dd>
                     </div>
                   )}
@@ -208,7 +220,7 @@ export function HistoryView() {
                     href={receiptPath(receiptFromHistory(row))}
                     className="inline-flex min-h-[44px] items-center rounded-full border border-hairline-2 px-3 text-[12.5px] font-semibold"
                   >
-                    Receipt
+                    {t("history.receipt")}
                   </Link>
                   <a
                     href={explorer}
@@ -223,6 +235,7 @@ export function HistoryView() {
             );
           })}
         </ul>
+        <SiteFooter />
       </main>
     </div>
   );

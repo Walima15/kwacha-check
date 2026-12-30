@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kwacha Check forms</title>
+  </head>
+  <body>
+    <!-- Static skeletons so Netlify can detect the Next.js pilot forms. Field names must match the React forms. -->
+    <form name="pilot-signup" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="pilot-signup" />
+      <input name="bot-field" />
+      <input name="name" type="text" />
+      <input name="businessType" type="text" />
+      <input name="area" type="text" />
+      <input name="phone" type="tel" />
+      <input name="smartphone" type="text" />
+    </form>
+    <form name="pilot-feedback" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="pilot-feedback" />
+      <input name="bot-field" />
+      <input name="name" type="text" />
+      <input name="phone" type="tel" />
+      <input name="tried" type="text" />
+      <textarea name="worked"></textarea>
+      <textarea name="improve"></textarea>
+    </form>
+  </body>
+</html>
