@@ -229,6 +229,26 @@ input::-webkit-inner-spin-button {
   }
 }
 
+/* Print: receipt ticket only */
+@media print {
+  body {
+    background: #fff !important;
+    color: #16140f;
+  }
+  body::before {
+    display: none;
+  }
+  .no-print,
+  header,
+  nav {
+    display: none !important;
+  }
+  .receipt-print {
+    margin: 0 auto;
+    max-width: 420px;
+  }
+}
+
 /* Wallet-adapter modal: obsidian skin */
 .wallet-adapter-modal-wrapper {
   background: var(--color-surface) !important;

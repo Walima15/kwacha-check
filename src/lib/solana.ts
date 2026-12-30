@@ -25,6 +25,21 @@ export function isNetwork(v: unknown): v is Network {
   return v === "devnet" || v === "mainnet";
 }
 
+/**
+ * Cluster the UI starts on. Reads NEXT_PUBLIC_DEFAULT_NETWORK.
+ * Anything other than "mainnet" stays on Devnet so the live site never
+ * silently switches to real USDC.
+ */
+export function resolveDefaultNetwork(raw: string | undefined = process.env.NEXT_PUBLIC_DEFAULT_NETWORK): Network {
+  const v = raw?.trim().toLowerCase();
+  return v === "mainnet" ? "mainnet" : DEFAULT_NETWORK;
+}
+
+/** True when this build is configured to open on Mainnet. */
+export function isMainnetDefault(raw?: string | undefined): boolean {
+  return resolveDefaultNetwork(raw) === "mainnet";
+}
+
 /** RPC for the browser (wallet sends). Must be a public / domain-restricted URL. */
 export function clientRpc(network: Network): string {
   const fromEnv =

@@ -26,7 +26,7 @@ export function PaymentView({
 }: {
   request: PaymentRequest;
   onCancel: () => void;
-  onConfirmed: (signature: string, confirmedAt: string) => void;
+  onConfirmed: (signature: string, confirmedAt: string, payer?: string | null) => void;
 }) {
   const [qr, setQr] = useState<string>("");
   const [status, setStatus] = useState<Status>("waiting");
@@ -70,7 +70,7 @@ export function PaymentView({
         if (data.status === "confirmed") {
           done.current = true;
           const at = data.blockTime ? new Date(data.blockTime * 1000).toISOString() : new Date().toISOString();
-          onConfirmedRef.current(data.signature, at);
+          onConfirmedRef.current(data.signature, at, typeof data.payer === "string" ? data.payer : null);
         } else if (data.status === "invalid" || data.status === "failed") {
           setStatus("invalid");
           setMessage(

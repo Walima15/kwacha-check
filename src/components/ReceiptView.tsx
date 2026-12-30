@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { formatMoney } from "@/lib/currencies";
 import { formatToken } from "@/lib/convert";
 import { explorerTxUrl, NETWORKS, shortAddress } from "@/lib/solana";
+import { absoluteReceiptUrl, receiptFromPayment, receiptPath, whatsappShareUrl } from "@/lib/receipt-share";
 import type { Receipt } from "@/lib/types";
 import { CoinGeckoCredit, Logo } from "./Logo";
 
@@ -31,7 +32,7 @@ export function ReceiptView({ receipt, onNew }: { receipt: Receipt; onNew: () =>
   }
 
   return (
-    <main className="mx-auto mt-6 w-full max-w-[460px] lg:mt-10">
+    <main className="receipt-print mx-auto mt-6 w-full max-w-[460px] lg:mt-10">
       {/* Success burst */}
       <div className="relative mx-auto grid h-24 w-24 place-items-center">
         <motion.span
@@ -88,6 +89,7 @@ export function ReceiptView({ receipt, onNew }: { receipt: Receipt; onNew: () =>
             <TRow k="Confirmed at" v={fmt(receipt.confirmedAt)} />
             <TRow k="Network" v={`Solana ${NETWORKS[receipt.network].label}`} />
             <TRow k="Paid to" v={shortAddress(receipt.recipient, 6)} />
+            {receipt.payer ? <TRow k="Payer" v={shortAddress(receipt.payer, 6)} /> : null}
             <TRow
               k="Signature"
               v={
@@ -107,7 +109,7 @@ export function ReceiptView({ receipt, onNew }: { receipt: Receipt; onNew: () =>
         </div>
       </motion.div>
 
-      <div className="mt-6 grid gap-2.5">
+      <div className="no-print mt-6 grid gap-2.5">
         <a
           href={explorer}
           target="_blank"
@@ -134,12 +136,42 @@ export function ReceiptView({ receipt, onNew }: { receipt: Receipt; onNew: () =>
             New payment
           </button>
         </div>
+        <div className="no-print grid grid-cols-3 gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              const url = absoluteReceiptUrl(window.location.origin, receiptFromPayment(receipt));
+              const summary = `${formatMoney(receipt.localAmount, receipt.currency)} = ${formatToken(receipt.usdcAmount)} USDC`;
+              window.open(whatsappShareUrl(url, summary), "_blank", "noopener,noreferrer");
+            }}
+            className="h-12 rounded-2xl border border-hairline-2 bg-surface-2 text-[13px] font-semibold text-fg"
+          >
+            WhatsApp
+          </button>
+          <a
+            href={receiptPathSafe(receipt)}
+            className="flex h-12 items-center justify-center rounded-2xl border border-hairline-2 bg-surface-2 text-[13px] font-semibold text-fg"
+          >
+            Receipt link
+          </a>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="h-12 rounded-2xl border border-hairline-2 bg-surface-2 text-[13px] font-semibold text-fg"
+          >
+            Print
+          </button>
+        </div>
       </div>
-      <div className="mt-2 flex justify-center">
+      <div className="no-print mt-2 flex justify-center">
         <CoinGeckoCredit />
       </div>
     </main>
   );
+}
+
+function receiptPathSafe(receipt: Receipt) {
+  return receiptPath(receiptFromPayment(receipt));
 }
 
 function TRow({ k, v }: { k: string; v: ReactNode }) {

@@ -48,6 +48,11 @@ export function NetworkSwitch({
                 Test
               </span>
             )}
+            {n === "mainnet" && (
+              <span className="rounded-[5px] bg-glacier/15 px-1 py-px font-mono text-[9.5px] font-semibold uppercase tracking-wider text-glacier">
+                Real
+              </span>
+            )}
           </button>
         );
       })}

@@ -25,6 +25,8 @@ No spreadsheets, no mental maths, no "what's the dollar rate today?". Built for 
 
 A Devnet / Mainnet switch sits at the top. It starts on **Devnet** so anyone can try it with free test USDC.
 
+Sellers can also open **History** (past payments on this device plus an on-chain USDC lookup), share a **receipt** link (WhatsApp, print, offline cache), and read **Cash out** for a factual Zambia off-ramp path. Other builders can embed checkout with the [checkout kit](packages/checkout-kit/README.md).
+
 ## How CoinGecko API is used
 
 All CoinGecko calls happen in Next.js server routes (`src/lib/server/coingecko.ts`, `GET /api/quote`). The key is read from `COINGECKO_API_KEY` on the server and never reaches the browser.
@@ -67,7 +69,7 @@ cp .env.example .env.local   # add your CoinGecko key (optional for a quick look
 npm run dev                  # http://localhost:3000
 ```
 
-Other scripts: `npm test` (Vitest: rate conversion, CoinGecko derivation and sparkline parsing, Solana Pay URL encoding, keypad input), `npm run lint`, `npm run build`.
+Other scripts: `npm test` (Vitest), `npm run typecheck`, `npm run lint`, `npm run build`. GitHub Actions runs typecheck, tests and build on push and pull request.
 
 ### Environment variables
 
@@ -81,6 +83,7 @@ See [`.env.example`](.env.example). Only placeholders are committed; `.env*` fil
 | `SOLANA_RPC_DEVNET` / `_MAINNET` | server | Optional private RPC for payment confirmation. |
 | `NEXT_PUBLIC_DEFAULT_RECIPIENT` | browser | Optional default "Pay to" wallet. |
 | `NEXT_PUBLIC_MERCHANT_LABEL` | browser | Label shown in the customer's wallet. |
+| `NEXT_PUBLIC_DEFAULT_NETWORK` | browser | `devnet` (default) or `mainnet`. Leave Devnet on the live site until mainnet is proven. |
 
 ## Deploy to Netlify
 
@@ -119,25 +122,85 @@ Several real payments were made on Solana **Devnet** through the live site ([kwa
 5. Within seconds the status flips to **Payment received**: the receipt shows K150.00, the USDC amount, the locked rate and time, and the signature. Tap **View on Solana Explorer**.
 6. Open **What is USDC?** to show the beginner explainer.
 
+## For grant reviewers
+
+This section is for Solana Foundation / ecosystem reviewers. It does **not** claim users, mainnet volume or testimonials that do not yet exist.
+
+### Features
+
+- POS checkout priced in ZMW (and NGN, KES, GHS, ZAR, USD) with live CoinGecko quotes
+- Solana Pay USDC QR, wallet pay, on-chain `findReference` + `validateTransfer`
+- Devnet / Mainnet switch with Test / Real labels; live default remains Devnet
+- Seller payment history from this device plus a public-RPC USDC lookup
+- Shareable receipt page: WhatsApp, print, service-worker cache for offline reopen
+- In-app cash-out guide (wallet → exchange P2P → mobile money), with Bank of Zambia sources
+- Embeddable checkout kit (`packages/checkout-kit`)
+- CI: typecheck, Vitest, production build
+
+### Roadmap and milestones
+
+| Window | Work |
+| --- | --- |
+| Weeks 1–3 | Mainnet hardening (RPC, labels, a real USDC payment) and receipt sharing / print / offline |
+| Weeks 4–6 | Bemba and Nyanja UI copy, plus the open-source checkout kit for other builders |
+| Weeks 7–8 | Lusaka pilot with 10 sellers |
+
+Bemba, Nyanja and the Lusaka pilot are planned work. They are not shipped in this revision.
+
+### Mainnet transaction proofs
+
+_None yet. Add Explorer links here after a real mainnet USDC payment through this app._
+
+| Date | Amount | Signature | Explorer |
+| --- | --- | --- | --- |
+| — | — | — | — |
+
+### Pilot seller feedback
+
+_None yet. Add notes here after the Lusaka pilot. Do not invent quotes._
+
+| Seller (or stall) | Date | What worked | What to fix |
+| --- | --- | --- | --- |
+| — | — | — | — |
+
+### What mainnet still needs
+
+The code can already build a mainnet Solana Pay request (USDC mint `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`) and label the UI **Real**. Leave `NEXT_PUBLIC_DEFAULT_NETWORK=devnet` on the public site until all of the following are true:
+
+1. A reliable mainnet RPC is set in `SOLANA_RPC_MAINNET` / `NEXT_PUBLIC_SOLANA_RPC_MAINNET` (public `api.mainnet-beta.solana.com` is rate-limited).
+2. The seller wallet holds a little SOL for fees and the customer holds mainnet USDC.
+3. One small real payment is confirmed by `/api/payments/status` and the Explorer link is recorded above.
+4. The owner decides the public default may move to mainnet.
+
+No secrets belong in git. Use host environment variables only.
+
 ## Project structure
 
 ```
 src/app/page.tsx                    app shell
+src/app/history/page.tsx            seller payment history
+src/app/receipt/page.tsx            shareable receipt
+src/app/cash-out/page.tsx           USDC → kwacha guide
 src/app/api/quote/route.ts          CoinGecko quote (server)
 src/app/api/payments/route.ts       create Solana Pay request, lock rate (server)
 src/app/api/payments/status/route.ts findReference + validateTransfer (server)
+src/app/api/history/route.ts        on-chain USDC credits for a merchant wallet
+src/app/api/receipts/route.ts       verify a shared receipt signature
 src/app/api/sparkline/route.ts      SOL 7-day sparkline from CoinGecko (server)
 src/lib/server/coingecko.ts         CoinGecko client, plan switch, ZMW derivation, cache
 src/lib/convert.ts                  integer-safe conversion helpers
 src/lib/solana.ts                   networks, mints, Solana Pay URL, Explorer links
 src/components/*                    UI: terminal, quote card, currency sheet, QR/payment, receipt ticket, explainer
 src/components/ui/*                 rolling digits, keypad, sheet, countdown ring, sparkline
+packages/checkout-kit/              embed URL helpers and README
+public/sw.js                        offline cache for receipts
 ```
 
 ## Limitations and next steps
 
-- Payment requests are stateless: the browser keeps the request while it polls. A small database would let sellers see their payment history across devices.
-- Paying with any token (swap to USDC) and a printable receipt are natural next steps.
+- History without a database is per device, plus whatever USDC credits the public RPC returns for the seller wallet. ZMW on a chain-only row is estimated from today's CoinGecko rate and marked as such.
+- Paying with any token (swap to USDC) is still open.
+- Bemba / Nyanja copy and the 10-seller Lusaka pilot are scheduled in the grant roadmap above.
 
 ## License
 

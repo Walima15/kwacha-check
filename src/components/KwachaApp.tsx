@@ -1,13 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { currencyInfo, DEFAULT_CURRENCY, formatMoney, type CurrencyCode } from "@/lib/currencies";
 import { formatToken, localToSol, localToUsdc, parseAmountInput } from "@/lib/convert";
 import { isValidAddress, NETWORKS } from "@/lib/solana";
 import type { PaymentRequest, QuoteResponse, Receipt } from "@/lib/types";
+import { parseCheckoutPrefill } from "@/lib/checkout-kit";
+import { receiptToHistory, upsertHistory } from "@/lib/history";
 import { useNetwork } from "./Providers";
+import { AppNav } from "./AppNav";
 import { CoinGeckoCredit, Wordmark } from "./Logo";
 import { WalletButton } from "./WalletButton";
 import { NetworkSwitch } from "./NetworkSwitch";
@@ -34,10 +38,12 @@ const REFRESH_MS = 30_000;
 export function KwachaApp() {
   const { network, setNetwork } = useNetwork();
   const { publicKey } = useWallet();
-  const [currency, setCurrency] = useState<CurrencyCode>(DEFAULT_CURRENCY);
-  const [raw, setRaw] = useState("150");
-  const [recipient, setRecipient] = useState(process.env.NEXT_PUBLIC_DEFAULT_RECIPIENT ?? "");
-  const [note, setNote] = useState("");
+  const searchParams = useSearchParams();
+  const prefill = parseCheckoutPrefill(searchParams);
+  const [currency, setCurrency] = useState<CurrencyCode>(prefill.currency ?? DEFAULT_CURRENCY);
+  const [raw, setRaw] = useState(prefill.amount ?? "150");
+  const [recipient, setRecipient] = useState(prefill.recipient ?? process.env.NEXT_PUBLIC_DEFAULT_RECIPIENT ?? "");
+  const [note, setNote] = useState(prefill.note ?? "");
   const [quote, setQuote] = useState<QuoteResponse | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [spark, setSpark] = useState<SparkData | null>(null);
@@ -56,9 +62,10 @@ export function KwachaApp() {
   useEffect(() => {
     const saved = window.localStorage.getItem(RECIPIENT_KEY);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time hydration from localStorage
-    if (saved && !process.env.NEXT_PUBLIC_DEFAULT_RECIPIENT) setRecipient(saved);
+    if (saved && !process.env.NEXT_PUBLIC_DEFAULT_RECIPIENT && !prefill.recipient) setRecipient(saved);
+    if (prefill.network) setNetwork(prefill.network);
     setCoarse(window.matchMedia("(pointer: coarse)").matches);
-  }, []);
+  }, [prefill.network, prefill.recipient, setNetwork]);
 
   const loadQuote = useCallback(async () => {
     try {
@@ -178,10 +185,17 @@ export function KwachaApp() {
             <WalletButton />
           </div>
         </header>
-        <div className="mt-4 flex items-center justify-between md:hidden">
-          <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-fg-3">Solana network</span>
-          <NetworkSwitch network={network} onChange={setNetwork} disabled={view !== "compose"} />
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <AppNav />
+          <div className="md:hidden">
+            <NetworkSwitch network={network} onChange={setNetwork} disabled={view !== "compose"} />
+          </div>
         </div>
+        {network === "mainnet" && view === "compose" && (
+          <p className="mt-3 rounded-2xl border border-glacier/30 bg-glacier/10 px-4 py-3 text-[12.5px] leading-relaxed text-fg-2">
+            Mainnet uses real USDC. Confirm the wallet, the amount and the mint before a customer pays. The live default stays Devnet until a mainnet payment has been proven.
+          </p>
+        )}
 
         <AnimatePresence mode="wait">
           {view === "receipt" && receipt && (
@@ -195,7 +209,15 @@ export function KwachaApp() {
               <PaymentView
                 request={request}
                 onCancel={() => setRequest(null)}
-                onConfirmed={(signature, confirmedAt) => setReceipt({ ...request, signature, confirmedAt })}
+                onConfirmed={(signature, confirmedAt, payer) => {
+                  const next = { ...request, signature, confirmedAt, payer: payer ?? null };
+                  try {
+                    upsertHistory(window.localStorage, receiptToHistory(next));
+                  } catch {
+                    /* private mode */
+                  }
+                  setReceipt(next);
+                }}
               />
             </motion.div>
           )}
@@ -374,6 +396,20 @@ export function KwachaApp() {
                   </div>
                   <div className="order-4 flex flex-col gap-4">
                     <UsdcExplainer />
+                    <a
+                      href="/cash-out"
+                      className="panel flex w-full items-center gap-4 rounded-[24px] p-4 text-left transition hover:border-hairline-2"
+                    >
+                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-hairline bg-surface-2 text-molten">
+                        <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                          <path d="M4 10h12M12 6l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </span>
+                      <span className="flex-1">
+                        <span className="block text-[15px] font-semibold text-fg">Cash out USDC to kwacha</span>
+                        <span className="block text-[13px] text-fg-3">A factual guide: wallet, exchange P2P, mobile money</span>
+                      </span>
+                    </a>
                     <HowItWorks />
                     <footer className="flex items-center justify-center gap-3 text-[11.5px] text-fg-3">
                       <CoinGeckoCredit />
