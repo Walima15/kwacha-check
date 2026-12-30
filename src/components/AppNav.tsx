@@ -2,17 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useI18n } from "./LocaleProvider";
 
 const LINKS = [
-  { href: "/", label: "Charge" },
-  { href: "/history", label: "History" },
-  { href: "/cash-out", label: "Cash out" },
+  { href: "/", key: "nav.charge" },
+  { href: "/history", key: "nav.history" },
+  { href: "/cash-out", key: "nav.cashOut" },
+  { href: "/pilot", key: "nav.pilot" },
 ] as const;
 
 export function AppNav() {
   const path = usePathname();
+  const { t } = useI18n();
   return (
-    <nav className="flex items-center gap-1" aria-label="App">
+    <nav className="flex flex-wrap items-center gap-1" aria-label="App">
       {LINKS.map((l) => {
         const active = l.href === "/" ? path === "/" : path.startsWith(l.href);
         return (
@@ -23,7 +26,7 @@ export function AppNav() {
               active ? "bg-surface-3 text-fg" : "text-fg-3 hover:text-fg"
             }`}
           >
-            {l.label}
+            {t(l.key)}
           </Link>
         );
       })}

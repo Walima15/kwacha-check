@@ -3,6 +3,7 @@
 import { CURRENCIES, formatMoney, type CurrencyCode } from "@/lib/currencies";
 import type { QuoteResponse } from "@/lib/types";
 import { Sheet } from "./ui/Sheet";
+import { useI18n } from "./LocaleProvider";
 
 export function CurrencySheet({
   open,
@@ -17,9 +18,10 @@ export function CurrencySheet({
   onSelect: (c: CurrencyCode) => void;
   quote: QuoteResponse | null;
 }) {
+  const { t } = useI18n();
   return (
-    <Sheet open={open} onClose={onClose} title="Charge in">
-      <ul className="space-y-1.5" role="radiogroup" aria-label="Currency">
+    <Sheet open={open} onClose={onClose} title={t("quote.chargeIn")}>
+      <ul className="space-y-1.5" role="radiogroup" aria-label={t("quote.currency")}>
         {CURRENCIES.map((c) => {
           const active = c.code === currency;
           const r = quote?.usdc[c.code];
@@ -46,7 +48,7 @@ export function CurrencySheet({
                 </span>
                 <span className="text-right">
                   <span className="num block font-mono text-[13px] text-fg-2">{r ? formatMoney(r, c.code, 2) : "—"}</span>
-                  <span className="block font-mono text-[10px] uppercase tracking-wider text-fg-4">per USDC</span>
+                  <span className="block font-mono text-[10px] uppercase tracking-wider text-fg-4">{t("quote.perUsdc")}</span>
                 </span>
                 <span className={`ml-1 grid h-5 w-5 place-items-center rounded-full border ${active ? "border-molten bg-molten" : "border-hairline-2"}`}>
                   {active && (

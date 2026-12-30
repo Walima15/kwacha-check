@@ -8,8 +8,10 @@ import { explorerTxUrl, NETWORKS, shortAddress } from "@/lib/solana";
 import { absoluteReceiptUrl, receiptFromPayment, receiptPath, whatsappShareUrl } from "@/lib/receipt-share";
 import type { Receipt } from "@/lib/types";
 import { CoinGeckoCredit, Logo } from "./Logo";
+import { useI18n } from "./LocaleProvider";
 
 export function ReceiptView({ receipt, onNew }: { receipt: Receipt; onNew: () => void }) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const explorer = explorerTxUrl(receipt.signature, receipt.network);
   const fmt = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "medium" });
@@ -52,7 +54,7 @@ export function ReceiptView({ receipt, onNew }: { receipt: Receipt; onNew: () =>
           </svg>
         </motion.span>
       </div>
-      <p className="mt-3 text-center font-display text-[18px] font-medium tracking-tight">Payment received</p>
+      <p className="mt-3 text-center font-display text-[18px] font-medium tracking-tight">{t("receipt.received")}</p>
 
       {/* Printed ticket */}
       <motion.div
@@ -73,7 +75,7 @@ export function ReceiptView({ receipt, onNew }: { receipt: Receipt; onNew: () =>
           </div>
 
           <div className="mt-6 text-center">
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-paper-ink/55">Amount paid</p>
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-paper-ink/55">{t("receipt.amountPaid")}</p>
             <p className="num mt-1.5 font-display text-[40px] font-semibold leading-none tracking-[-0.04em]">
               {formatMoney(receipt.localAmount, receipt.currency)}
             </p>
@@ -83,15 +85,15 @@ export function ReceiptView({ receipt, onNew }: { receipt: Receipt; onNew: () =>
           <div className="tear my-6" />
 
           <dl className="space-y-2.5 font-mono text-[12px]">
-            <TRow k="For" v={receipt.message} />
-            <TRow k="Rate (locked)" v={`1 USDC = ${formatMoney(receipt.rate, receipt.currency, 2)}`} />
-            <TRow k="Rate locked at" v={fmt(receipt.lockedAt)} />
-            <TRow k="Confirmed at" v={fmt(receipt.confirmedAt)} />
-            <TRow k="Network" v={`Solana ${NETWORKS[receipt.network].label}`} />
-            <TRow k="Paid to" v={shortAddress(receipt.recipient, 6)} />
-            {receipt.payer ? <TRow k="Payer" v={shortAddress(receipt.payer, 6)} /> : null}
+            <TRow k={t("receipt.for")} v={receipt.message} />
+            <TRow k={t("receipt.rateLocked")} v={`1 USDC = ${formatMoney(receipt.rate, receipt.currency, 2)}`} />
+            <TRow k={t("receipt.rateLockedAt")} v={fmt(receipt.lockedAt)} />
+            <TRow k={t("receipt.confirmedAt")} v={fmt(receipt.confirmedAt)} />
+            <TRow k={t("receipt.network")} v={`Solana ${NETWORKS[receipt.network].label}`} />
+            <TRow k={t("receipt.paidTo")} v={shortAddress(receipt.recipient, 6)} />
+            {receipt.payer ? <TRow k={t("receipt.payer")} v={shortAddress(receipt.payer, 6)} /> : null}
             <TRow
-              k="Signature"
+              k={t("receipt.signature")}
               v={
                 <a href={explorer} target="_blank" rel="noopener noreferrer" className="underline decoration-paper-ink/40 underline-offset-2">
                   {shortAddress(receipt.signature, 6)}
@@ -104,7 +106,7 @@ export function ReceiptView({ receipt, onNew }: { receipt: Receipt; onNew: () =>
 
           <div className="flex items-end justify-between">
             <Barcode seed={receipt.signature} />
-            <span className="font-mono text-[10px] uppercase tracking-wider text-paper-ink/50">Verified on-chain</span>
+            <span className="font-mono text-[10px] uppercase tracking-wider text-paper-ink/50">{t("receipt.verified")}</span>
           </div>
         </div>
       </motion.div>
@@ -116,7 +118,7 @@ export function ReceiptView({ receipt, onNew }: { receipt: Receipt; onNew: () =>
           rel="noopener noreferrer"
           className="sheen relative flex h-14 items-center justify-center overflow-hidden rounded-2xl bg-molten text-[15px] font-semibold text-void shadow-[0_18px_40px_-16px_rgba(255,140,50,0.75),inset_0_1px_0_rgba(255,255,255,0.45)]"
         >
-          View on Solana Explorer ↗
+          {t("receipt.explorer")}
         </a>
         <div className="grid grid-cols-2 gap-2.5">
           <button
@@ -126,14 +128,14 @@ export function ReceiptView({ receipt, onNew }: { receipt: Receipt; onNew: () =>
               copied ? "border-glacier/50 bg-glacier/10 text-glacier" : "border-hairline-2 bg-surface-2 text-fg hover:border-fg-4"
             }`}
           >
-            {copied ? "Copied ✓" : "Copy receipt"}
+            {copied ? t("receipt.copied") : t("receipt.copy")}
           </button>
           <button
             type="button"
             onClick={onNew}
             className="h-12 rounded-2xl border border-hairline-2 bg-surface-2 text-[14px] font-semibold text-fg transition hover:border-fg-4 active:scale-[0.98]"
           >
-            New payment
+            {t("receipt.new")}
           </button>
         </div>
         <div className="no-print grid grid-cols-3 gap-2.5">
@@ -146,20 +148,20 @@ export function ReceiptView({ receipt, onNew }: { receipt: Receipt; onNew: () =>
             }}
             className="h-12 rounded-2xl border border-hairline-2 bg-surface-2 text-[13px] font-semibold text-fg"
           >
-            WhatsApp
+            {t("receipt.whatsapp")}
           </button>
           <a
             href={receiptPathSafe(receipt)}
             className="flex h-12 items-center justify-center rounded-2xl border border-hairline-2 bg-surface-2 text-[13px] font-semibold text-fg"
           >
-            Receipt link
+            {t("receipt.link")}
           </a>
           <button
             type="button"
             onClick={() => window.print()}
             className="h-12 rounded-2xl border border-hairline-2 bg-surface-2 text-[13px] font-semibold text-fg"
           >
-            Print
+            {t("receipt.print")}
           </button>
         </div>
       </div>

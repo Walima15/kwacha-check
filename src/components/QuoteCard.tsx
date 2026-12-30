@@ -5,6 +5,7 @@ import { formatMoney, type CurrencyCode } from "@/lib/currencies";
 import { formatToken } from "@/lib/convert";
 import type { QuoteResponse } from "@/lib/types";
 import { CoinGeckoMark } from "./Logo";
+import { useI18n } from "./LocaleProvider";
 import { CountdownRing } from "./ui/CountdownRing";
 import { Sparkline } from "./ui/Sparkline";
 
@@ -36,6 +37,7 @@ export function QuoteCard({
   refreshProgress: number;
   spark: SparkData | null;
 }) {
+  const { t } = useI18n();
   const offline = !!quoteError && !quote;
   return (
     <section className="panel ring-molten overflow-hidden rounded-[28px]" aria-label="Live quote">
@@ -44,8 +46,8 @@ export function QuoteCard({
 
       <div className="relative p-5 sm:p-6">
         <div className="flex items-center justify-between">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fg-3">Customer pays</p>
-          <LiveBadge ageSec={ageSec} stale={!!quote?.stale} error={offline} progress={refreshProgress} />
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fg-3">{t("quote.customerPays")}</p>
+          <LiveBadge ageSec={ageSec} stale={!!quote?.stale} error={offline} progress={refreshProgress} t={t} />
         </div>
 
         <div className="mt-3 flex items-baseline gap-2.5">
@@ -112,12 +114,11 @@ export function QuoteCard({
               <path d="M7 6.2V10M7 4.2v.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
             </svg>
             <span>
-              CoinGecko doesn&apos;t quote {currency} directly, so this rate is worked out from CoinGecko&apos;s own exchange-rate
-              table (USD price × {currency}/USD).
+              {t("quote.derived", { currency })}
             </span>
           </p>
         )}
-        {offline && <p className="mt-3 text-[12.5px] text-danger">Couldn&apos;t load rates: {quoteError}</p>}
+        {offline && <p className="mt-3 text-[12.5px] text-danger">{t("quote.loadError", { error: quoteError ?? "" })}</p>}
       </div>
 
       <div className="relative flex items-center justify-between gap-3 border-t border-hairline bg-void/30 px-5 sm:px-6">
@@ -130,19 +131,31 @@ export function QuoteCard({
           <CoinGeckoMark />
           Data by CoinGecko API
         </a>
-        <span className="text-right text-[10.5px] leading-tight text-fg-3">Rate locks when you create the QR</span>
+        <span className="text-right text-[10.5px] leading-tight text-fg-3">{t("quote.locks")}</span>
       </div>
     </section>
   );
 }
 
-function LiveBadge({ ageSec, stale, error, progress }: { ageSec: number | null; stale: boolean; error: boolean; progress: number }) {
-  if (error) return <span className="font-mono text-[11px] text-danger">Offline</span>;
-  if (ageSec === null) return <span className="font-mono text-[11px] text-fg-3">Loading rates…</span>;
+function LiveBadge({
+  ageSec,
+  stale,
+  error,
+  progress,
+  t,
+}: {
+  ageSec: number | null;
+  stale: boolean;
+  error: boolean;
+  progress: number;
+  t: (key: "quote.offline" | "quote.loading" | "quote.cached" | "quote.live" | "quote.justNow" | "quote.ago", vars?: Record<string, string | number>) => string;
+}) {
+  if (error) return <span className="font-mono text-[11px] text-danger">{t("quote.offline")}</span>;
+  if (ageSec === null) return <span className="font-mono text-[11px] text-fg-3">{t("quote.loading")}</span>;
   return (
     <span className="inline-flex items-center gap-2 font-mono text-[11px] text-fg-2" title="Next refresh">
       <span className={`live-dot h-1.5 w-1.5 rounded-full ${stale ? "bg-molten text-molten" : "bg-glacier text-glacier"}`} />
-      {stale ? "Cached" : "Live"} · {ageSec < 5 ? "just now" : `${ageSec}s ago`}
+      {stale ? t("quote.cached") : t("quote.live")} · {ageSec < 5 ? t("quote.justNow") : t("quote.ago", { n: ageSec })}
       <CountdownRing progress={progress} />
     </span>
   );

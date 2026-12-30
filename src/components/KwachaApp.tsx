@@ -12,7 +12,10 @@ import { parseCheckoutPrefill } from "@/lib/checkout-kit";
 import { receiptToHistory, upsertHistory } from "@/lib/history";
 import { useNetwork } from "./Providers";
 import { AppNav } from "./AppNav";
-import { CoinGeckoCredit, Wordmark } from "./Logo";
+import { LanguageSwitch } from "./LanguageSwitch";
+import { useI18n } from "./LocaleProvider";
+import { SiteFooter } from "./SiteFooter";
+import { Wordmark } from "./Logo";
 import { WalletButton } from "./WalletButton";
 import { NetworkSwitch } from "./NetworkSwitch";
 import { UsdcExplainer } from "./UsdcExplainer";
@@ -38,6 +41,7 @@ const REFRESH_MS = 30_000;
 export function KwachaApp() {
   const { network, setNetwork } = useNetwork();
   const { publicKey } = useWallet();
+  const { t } = useI18n();
   const searchParams = useSearchParams();
   const prefill = parseCheckoutPrefill(searchParams);
   const [currency, setCurrency] = useState<CurrencyCode>(prefill.currency ?? DEFAULT_CURRENCY);
@@ -154,18 +158,18 @@ export function KwachaApp() {
       }`}
     >
       {creating ? (
-        "Locking rate…"
+        t("cta.locking")
       ) : !recipientValid ? (
-        "Add a wallet to get paid"
+        t("cta.needWallet")
       ) : usdc ? (
         <>
-          Create QR <span className="num font-mono text-[14px] font-medium opacity-75">· {formatToken(usdc)} USDC</span>
+          {t("cta.createQr")} <span className="num font-mono text-[14px] font-medium opacity-75">· {formatToken(usdc)} USDC</span>
           <svg className="transition group-hover:translate-x-0.5" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M3 8h10m-4-4 4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </>
       ) : (
-        "Enter an amount"
+        t("cta.enterAmount")
       )}
     </button>
   );
@@ -176,15 +180,21 @@ export function KwachaApp() {
         <header className="flex items-center gap-3">
           <Wordmark />
           <span className="ml-3 hidden font-mono text-[11px] uppercase tracking-[0.14em] text-fg-4 xl:inline">
-            Price locally · get paid in USDC
+            {t("header.tagline")}
           </span>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex min-w-0 items-center gap-2">
+            <div className="hidden sm:block">
+              <LanguageSwitch />
+            </div>
             <div className="hidden md:block">
               <NetworkSwitch network={network} onChange={setNetwork} disabled={view !== "compose"} />
             </div>
             <WalletButton />
           </div>
         </header>
+        <div className="mt-3 sm:hidden">
+          <LanguageSwitch />
+        </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <AppNav />
           <div className="md:hidden">
@@ -193,7 +203,7 @@ export function KwachaApp() {
         </div>
         {network === "mainnet" && view === "compose" && (
           <p className="mt-3 rounded-2xl border border-glacier/30 bg-glacier/10 px-4 py-3 text-[12.5px] leading-relaxed text-fg-2">
-            Mainnet uses real USDC. Confirm the wallet, the amount and the mint before a customer pays. The live default stays Devnet until a mainnet payment has been proven.
+            {t("network.mainnetWarn")}
           </p>
         )}
 
@@ -226,9 +236,9 @@ export function KwachaApp() {
             <motion.main key="compose" {...pageMotion} className="mt-5 lg:mt-10">
               <div className="mb-6 hidden lg:block">
                 <h1 className="font-display text-[40px] font-medium leading-[1.05] tracking-[-0.035em] text-fg">
-                  Price it in <span className="text-molten-grad">kwacha</span>.
+                  {t("hero.line1")}
                   <br />
-                  Get paid in USDC.
+                  {t("hero.line2")}
                 </h1>
               </div>
 
@@ -239,7 +249,7 @@ export function KwachaApp() {
                   <section className="panel order-1 rounded-[28px] p-5 sm:p-6" aria-label="Amount">
                     <div className="flex items-center justify-between">
                       <label htmlFor="amount" className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fg-3">
-                        Amount to charge
+                        {t("amount.label")}
                       </label>
                       <button
                         type="button"
@@ -254,7 +264,7 @@ export function KwachaApp() {
                         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="text-fg-3" aria-hidden="true">
                           <path d="m3 4.5 3 3 3-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
-                        <span className="sr-only">Change currency, currently {info.name}</span>
+                        <span className="sr-only">{t("amount.changeCurrency", { name: info.name })}</span>
                       </button>
                     </div>
 
@@ -282,7 +292,7 @@ export function KwachaApp() {
                         onBlur={() => setFocused(false)}
                         onChange={(e) => setRaw(e.target.value.replace(/[^\d.,]/g, ""))}
                         placeholder="0"
-                        aria-label={`Amount in ${info.name}`}
+                        aria-label={t("amount.inCurrency", { name: info.name })}
                         className="absolute inset-0 h-full w-full cursor-text opacity-0"
                       />
                     </div>
@@ -317,7 +327,7 @@ export function KwachaApp() {
                   <section className="panel order-3 rounded-[28px] p-5 sm:p-6" aria-label="Recipient">
                     <div className="flex items-center justify-between">
                       <label htmlFor="recipient" className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fg-3">
-                        Pay to (your Solana wallet)
+                        {t("recipient.label")}
                       </label>
                       {publicKey && publicKey.toBase58() !== recipient && (
                         <button
@@ -325,7 +335,7 @@ export function KwachaApp() {
                           onClick={() => setRecipient(publicKey.toBase58())}
                           className="min-h-[44px] text-[12.5px] font-semibold text-molten"
                         >
-                          Use my wallet
+                          {t("recipient.useMine")}
                         </button>
                       )}
                     </div>
@@ -334,7 +344,7 @@ export function KwachaApp() {
                         id="recipient"
                         value={recipient}
                         onChange={(e) => setRecipient(e.target.value.trim())}
-                        placeholder="Paste a Solana address"
+                        placeholder={t("recipient.placeholder")}
                         spellCheck={false}
                         autoComplete="off"
                         className={`h-[52px] w-full rounded-2xl border bg-void/50 pl-4 pr-11 font-mono text-[13px] text-fg outline-none transition placeholder:text-fg-4 focus:bg-void/80 ${
@@ -350,20 +360,20 @@ export function KwachaApp() {
                       )}
                     </div>
                     {recipient && !recipientValid && (
-                      <p className="mt-1.5 text-[12px] text-danger">That doesn&apos;t look like a Solana address.</p>
+                      <p className="mt-1.5 text-[12px] text-danger">{t("recipient.invalid")}</p>
                     )}
                     <label
                       htmlFor="note"
                       className="mt-5 block font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fg-3"
                     >
-                      What&apos;s it for? <span className="normal-case tracking-normal text-fg-4">(optional)</span>
+                      {t("note.label")} <span className="normal-case tracking-normal text-fg-4">{t("note.optional")}</span>
                     </label>
                     <input
                       id="note"
                       value={note}
                       maxLength={80}
                       onChange={(e) => setNote(e.target.value)}
-                      placeholder="e.g. 2 bags of mealie meal"
+                      placeholder={t("note.placeholder")}
                       className="mt-2 h-[52px] w-full rounded-2xl border border-hairline bg-void/50 px-4 text-[14px] text-fg outline-none transition placeholder:text-fg-4 focus:border-molten/60 focus:bg-void/80"
                     />
 
@@ -372,7 +382,7 @@ export function KwachaApp() {
                       {cta}
                       <p className="mt-2.5 text-center font-mono text-[11px] text-fg-3">
                         {NETWORKS[network].label}
-                        {network === "devnet" ? " · test money only" : " · real USDC"}
+                        {network === "devnet" ? ` · ${t("network.testOnly")}` : ` · ${t("network.realUsdc")}`}
                       </p>
                     </div>
                   </section>
@@ -406,16 +416,12 @@ export function KwachaApp() {
                         </svg>
                       </span>
                       <span className="flex-1">
-                        <span className="block text-[15px] font-semibold text-fg">Cash out USDC to kwacha</span>
-                        <span className="block text-[13px] text-fg-3">A factual guide: wallet, exchange P2P, mobile money</span>
+                        <span className="block text-[15px] font-semibold text-fg">{t("cash.cardTitle")}</span>
+                        <span className="block text-[13px] text-fg-3">{t("cash.cardSub")}</span>
                       </span>
                     </a>
                     <HowItWorks />
-                    <footer className="flex items-center justify-center gap-3 text-[11.5px] text-fg-3">
-                      <CoinGeckoCredit />
-                      <span aria-hidden="true">·</span>
-                      <span>Payments on Solana</span>
-                    </footer>
+                    <SiteFooter />
                   </div>
                 </div>
               </div>
@@ -427,7 +433,7 @@ export function KwachaApp() {
                   {cta}
                   <p className="mt-2 text-center font-mono text-[11px] text-fg-3">
                     {NETWORKS[network].label}
-                    {network === "devnet" ? " · test money only" : " · real USDC"}
+                    {network === "devnet" ? ` · ${t("network.testOnly")}` : ` · ${t("network.realUsdc")}`}
                   </p>
                 </div>
               </div>
@@ -448,26 +454,15 @@ const pageMotion = {
 };
 
 function HowItWorks() {
+  const { t } = useI18n();
   const steps: [string, string, React.ReactNode][] = [
-    [
-      "Type the price",
-      "in kwacha, naira, shillings, cedi, rand or dollars.",
-      <path key="a" d="M4 4h12v12H4zM7 8h6M7 12h3" />,
-    ],
-    [
-      "Show the QR",
-      "Kwacha Check locks today's CoinGecko rate into a Solana Pay request.",
-      <path key="b" d="M3.5 3.5h5v5h-5zM11.5 3.5h5v5h-5zM3.5 11.5h5v5h-5zM12 12h1.5v1.5H12zM15 15h1.5v1.5H15zM12 15.5h1" />,
-    ],
-    [
-      "Get paid",
-      "We watch Solana and show a receipt the moment USDC lands.",
-      <path key="c" d="m4.5 10.5 3.5 3.5 7.5-8" />,
-    ],
+    [t("how.1t"), t("how.1b"), <path key="a" d="M4 4h12v12H4zM7 8h6M7 12h3" />],
+    [t("how.2t"), t("how.2b"), <path key="b" d="M3.5 3.5h5v5h-5zM11.5 3.5h5v5h-5zM3.5 11.5h5v5h-5zM12 12h1.5v1.5H12zM15 15h1.5v1.5H15zM12 15.5h1" />],
+    [t("how.3t"), t("how.3b"), <path key="c" d="m4.5 10.5 3.5 3.5 7.5-8" />],
   ];
   return (
     <section className="panel rounded-[28px] p-5 sm:p-6">
-      <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fg-3">How it works</p>
+      <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fg-3">{t("how.title")}</p>
       <ol className="relative mt-4 space-y-4">
         <span className="absolute bottom-5 left-[19px] top-5 w-px bg-gradient-to-b from-molten/50 via-hairline-2 to-glacier/40" aria-hidden="true" />
         {steps.map(([t, b, icon], i) => (
