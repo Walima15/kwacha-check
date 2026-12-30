@@ -8,7 +8,7 @@ No spreadsheets, no mental maths, no "what's the dollar rate today?". Built for 
 
 ![Kwacha Check on desktop](docs/screenshots/desktop-terminal.png)
 
-**Live app:** [kwacha-check-zm.netlify.app](https://kwacha-check-zm.netlify.app) · **Source:** [github.com/Walima15/kwacha-check](https://github.com/Walima15/kwacha-check) · **Demo video (2:18):** [kwacha-check-demo.mp4](https://github.com/Walima15/kwacha-check/releases/download/v1.0-demo/kwacha-check-demo.mp4) · **Budget:** [/budget](https://kwacha-check-zm.netlify.app/budget) · **Pilot:** [/pilot](https://kwacha-check-zm.netlify.app/pilot)
+**Live app:** [kwacha-check-zm.netlify.app](https://kwacha-check-zm.netlify.app) · **Source:** [github.com/Walima15/kwacha-check](https://github.com/Walima15/kwacha-check) · **Demo video (2:18):** [kwacha-check-demo.mp4](https://github.com/Walima15/kwacha-check/releases/download/v1.0-demo/kwacha-check-demo.mp4) · **Budget:** [/budget](https://kwacha-check-zm.netlify.app/budget) · **Pilot:** [/pilot](https://kwacha-check-zm.netlify.app/pilot) · **Agents:** [/agents](https://kwacha-check-zm.netlify.app/agents)
 
 | POS-style amount entry | Solana Pay QR | New to crypto? |
 | --- | --- | --- |
@@ -26,6 +26,8 @@ No spreadsheets, no mental maths, no "what's the dollar rate today?". Built for 
 A Devnet / Mainnet switch sits at the top. It starts on **Devnet** so anyone can try it with free test USDC.
 
 Sellers can also open **History** (past payments on this device plus an on-chain USDC lookup), share a **receipt** link (WhatsApp, print, offline cache), and read **Cash out** for a factual Zambia off-ramp path. Other builders can embed checkout with the [checkout kit](packages/checkout-kit/README.md).
+
+**Agents** (`/agents`) publishes an open agentic website: a `kwacha_commerce` network, a browser runtime, quote / checkout / receipt / cash-out / demo-seller tools, human approval before a payment request, and a BYOK chat. Agents never sign or send funds. Other agent sites can call ` /agents/kwacha_commerce`. The live Netlify site is unchanged until this work is deployed.
 
 The UI can switch between **English** (default), **Bemba** and **Nyanja**. The Bemba and Nyanja strings are a **draft pending review by native speakers**; the grant funds that review. The app shows a “Beta translation” note when those languages are on. The choice is stored on the device.
 
@@ -194,6 +196,10 @@ src/app/cash-out/page.tsx           USDC → kwacha guide
 src/app/budget/page.tsx             grant budget and public update log
 src/app/pilot/page.tsx              Lusaka seller pilot forms
 src/app/pilot/flyer/page.tsx        printable A4 flyer
+src/app/agents/page.tsx             agent commerce network UI
+src/lib/agent-commerce.ts           agent guardrails, demo directory, cash-out catalog
+src/app/api/agents/catalog/route.ts public catalog for the agent network
+public/agents/                      manifest, network JSON, runtime, site actions, bridge
 src/lib/i18n/                       English source + draft Bemba/Nyanja
 public/__forms.html                 static Netlify Forms skeletons
 src/app/api/quote/route.ts          CoinGecko quote (server)

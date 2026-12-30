@@ -11,6 +11,7 @@ export const nya: Messages = {
   "nav.cashOut": "Tulutsa USDC",
   "nav.budget": "Budget",
   "nav.pilot": "Pilot",
+  "nav.agents": "Agents",
   "lang.label": "Chilankhulo",
   "lang.en": "English",
   "lang.bem": "Bemba",

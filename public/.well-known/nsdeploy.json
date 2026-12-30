@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "kwacha_commerce",
+      "front_man": "kwacha_desk",
+      "aliases": [
+        "kwacha_commerce",
+        "kwacha_desk"
+      ],
+      "url": "kwacha_commerce"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -11,6 +11,7 @@ export const bem: Messages = {
   "nav.cashOut": "Fumya USDC",
   "nav.budget": "Budget",
   "nav.pilot": "Pilot",
+  "nav.agents": "Agents",
   "lang.label": "Ululimi",
   "lang.en": "English",
   "lang.bem": "Bemba",
