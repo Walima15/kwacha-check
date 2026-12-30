@@ -34,4 +34,29 @@ export interface PaymentRequest {
 export interface Receipt extends PaymentRequest {
   signature: string;
   confirmedAt: string;
+  /** Payer wallet, when the confirming transaction revealed it. */
+  payer?: string | null;
+}
+
+export type PaymentStatus = "confirmed" | "failed" | "pending";
+
+/** One row in the seller's payment history (local cache and/or on-chain lookup). */
+export interface HistoryEntry {
+  signature: string;
+  network: Network;
+  recipient: string;
+  payer: string | null;
+  localAmount: number | null;
+  currency: CurrencyCode | null;
+  usdcAmount: number;
+  rate: number | null;
+  status: PaymentStatus;
+  confirmedAt: string;
+  message: string;
+  reference: string | null;
+  lockedAt: string | null;
+  rateSource: "direct" | "derived" | null;
+  /** True when ZMW was estimated from today's CoinGecko rate, not the locked checkout rate. */
+  zmwEstimated: boolean;
+  source: "local" | "chain" | "merged";
 }

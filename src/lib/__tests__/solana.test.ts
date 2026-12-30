@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { generateKeyPairSigner } from "@solana/kit";
 import { parseURL } from "@solana/pay";
-import { buildTransferRequestUrl, explorerTxUrl, isValidAddress, NETWORKS } from "../solana";
+import { buildTransferRequestUrl, explorerTxUrl, isValidAddress, NETWORKS, resolveDefaultNetwork } from "../solana";
 
 const MERCHANT = "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM";
 
@@ -46,5 +46,8 @@ describe("helpers", () => {
   it("builds explorer links with the right cluster", () => {
     expect(explorerTxUrl("abc", "devnet")).toBe("https://explorer.solana.com/tx/abc?cluster=devnet");
     expect(explorerTxUrl("abc", "mainnet")).toBe("https://explorer.solana.com/tx/abc");
+  });
+  it("defaults the cluster to Devnet", () => {
+    expect(resolveDefaultNetwork(undefined)).toBe("devnet");
   });
 });

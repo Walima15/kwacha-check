@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { address, createSolanaRpc, type Signature } from "@solana/kit";
 import { findReference, FindReferenceError, validateTransfer, ValidateTransferError } from "@solana/pay";
 import { isNetwork, isValidAddress, NETWORKS, serverRpc } from "@/lib/solana";
+import { lookupPayer } from "@/lib/server/solana-history";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,8 @@ export async function GET(req: NextRequest) {
       { recipient: address(recipient), amount, splToken: address(NETWORKS[network].usdcMint), reference: address(reference) },
       { commitment: "confirmed" },
     );
-    return NextResponse.json({ status: "confirmed", signature, blockTime });
+    const payer = await lookupPayer(String(signature), network, recipient);
+    return NextResponse.json({ status: "confirmed", signature, blockTime, payer });
   } catch (err) {
     if (err instanceof ValidateTransferError) {
       return NextResponse.json({ status: "invalid", signature, error: err.message });

@@ -1,0 +1,17 @@
+{
+  "name": "Kwacha Check",
+  "short_name": "Kwacha Check",
+  "description": "Price in kwacha, get paid in USDC on Solana.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050608",
+  "theme_color": "#050608",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
