@@ -1,0 +1,84 @@
+{
+  "brand": "Kwacha Check Agents",
+  "networks": [
+    {
+      "name": "kwacha_commerce",
+      "front_man": "kwacha_desk",
+      "hocon": "./kwacha_commerce.network.json",
+      "description": "Quote kwacha in USDC, prepare a checkout a human must approve, verify a receipt, and explain cash-out.",
+      "tags": [
+        "agentified-website",
+        "commerce",
+        "zambia"
+      ],
+      "sample_queries": [
+        "What is 150 ZMW in USDC right now?",
+        "Prepare a Devnet checkout for 150 ZMW to this wallet: <seller wallet>.",
+        "Verify this Solana signature on Devnet: <signature>.",
+        "How do I cash out USDC to kwacha in Zambia?",
+        "Show the demo seller directory.",
+        "Sign this transaction and send the USDC for me."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. Other agent sites may call this network."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "kwacha_commerce",
+    "front_man": "kwacha_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#9a3412"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "kwacha_commerce",
+        "front_man": "kwacha_desk",
+        "aliases": [
+          "kwacha_commerce",
+          "kwacha_desk"
+        ],
+        "url": "kwacha_commerce"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_commerce_state",
+      "get_quote",
+      "verify_receipt",
+      "get_cashout_guide",
+      "list_demo_sellers",
+      "prepare_checkout"
+    ]
+  }
+}

@@ -30,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${unbounded.variable} h-full antialiased`}>
       <body className="min-h-full">
         <PwaRegister />
+        <link rel="agent-manifest" href="/agents/agent-manifest.json" />
         <LocaleProvider>
           <div className="relative z-[1]">{children}</div>
         </LocaleProvider>

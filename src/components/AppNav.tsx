@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/history", key: "nav.history" },
   { href: "/cash-out", key: "nav.cashOut" },
   { href: "/pilot", key: "nav.pilot" },
+  { href: "/agents", key: "nav.agents" },
 ] as const;
 
 export function AppNav() {

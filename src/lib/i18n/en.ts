@@ -5,6 +5,7 @@ export const en = {
   "nav.cashOut": "Cash out",
   "nav.budget": "Budget",
   "nav.pilot": "Pilot",
+  "nav.agents": "Agents",
   "lang.label": "Language",
   "lang.en": "English",
   "lang.bem": "Bemba",
